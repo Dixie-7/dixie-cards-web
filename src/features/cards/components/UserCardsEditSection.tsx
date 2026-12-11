@@ -12,6 +12,7 @@ import {
 import MainCard from './MainCard';
 import UserCard from './UserCard';
 import { useLanguage } from '@/shared/i18n/useLanguage';
+import type { CSSProperties } from 'react';
 
 interface UserCardsEditSectionProps {
   cards: UserCardDto[];
@@ -38,8 +39,8 @@ function getSafeWidth(width: number) {
 
 function getWidthStyle(width: number) {
   return {
-    width: `${getSafeWidth(width)}%`,
-  };
+    '--configured-card-width': `${getSafeWidth(width)}%`,
+  } as CSSProperties;
 }
 
 export default function UserCardsEditSection({
@@ -142,14 +143,14 @@ export default function UserCardsEditSection({
             return (
               <div
                 key={card.id}
-                className={`p-2.5 ${getPlacementClassFromStyleText(card.styleText)} ${isActiveCard ? '' : horizontalPlacement}`}
+                className={`w-full p-2.5 md:w-[var(--configured-card-width)] ${getPlacementClassFromStyleText(card.styleText)} ${isActiveCard ? '' : horizontalPlacement}`}
                 style={getWidthStyle(isActiveCard ? 100 : card.width)}
               >
                 <div
                   className={
                     isActiveCard
-                      ? `rounded-xl ring-2 ring-cyan-400/70 ring-offset-4 ring-offset-white dark:ring-cyan-300/60 dark:ring-offset-zinc-950 ${horizontalPlacement}`
-                      : ''
+                      ? `w-full rounded-xl ring-2 ring-cyan-400/70 ring-offset-4 ring-offset-white md:w-[var(--configured-card-width)] dark:ring-cyan-300/60 dark:ring-offset-zinc-950 ${horizontalPlacement}`
+                      : 'w-full md:w-[var(--configured-card-width)]'
                   }
                   style={getWidthStyle(isActiveCard ? card.width : 100)}
                 >

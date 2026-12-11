@@ -22,6 +22,7 @@ const initialSource: MusicPlayerSource = {
 
 interface MusicPlayerProps {
   allowSourceEditing?: boolean;
+  compact?: boolean;
   sourceTitle?: string;
   sourceUrl?: string | null;
   startPlaying?: boolean;
@@ -29,6 +30,7 @@ interface MusicPlayerProps {
 
 function MusicPlayer({
   allowSourceEditing = true,
+  compact = false,
   sourceTitle,
   sourceUrl,
   startPlaying = true,
@@ -167,24 +169,32 @@ function MusicPlayer({
   const displayedVolume = isMuted ? 0 : volume;
 
   return (
-    <aside className="music-player" aria-label={t('musicPlayer')}>
-      <div className="music-player__header">
-        <span className="music-player__label">{source.title}</span>
-        {allowSourceEditing && (
-          <button
-            type="button"
-            className="music-player__icon-button"
-            aria-label={t('musicChangeSource')}
-            title={t('musicChangeSource')}
-            onClick={handleOpenUrlEditor}
-          >
-            <LinkIcon aria-hidden="true" />
-          </button>
-        )}
-      </div>
+    <>
+      <div
+        className={`music-player-spacer ${compact ? 'music-player-spacer--compact' : ''}`}
+        aria-hidden="true"
+      />
+      <aside
+        className={`music-player ${compact ? 'music-player--compact' : ''}`}
+        aria-label={t('musicPlayer')}
+      >
+        <div className="music-player__header">
+          <span className="music-player__label">{source.title}</span>
+          {allowSourceEditing && (
+            <button
+              type="button"
+              className="music-player__icon-button"
+              aria-label={t('musicChangeSource')}
+              title={t('musicChangeSource')}
+              onClick={handleOpenUrlEditor}
+            >
+              <LinkIcon aria-hidden="true" />
+            </button>
+          )}
+        </div>
 
-      {allowSourceEditing && isEditingUrl && (
-        <form className="music-player__form" onSubmit={handleSubmitUrl}>
+        {allowSourceEditing && isEditingUrl && (
+          <form className="music-player__form" onSubmit={handleSubmitUrl}>
           <input
             className="music-player__input"
             type="url"
@@ -211,11 +221,11 @@ function MusicPlayer({
           >
             <XMarkIcon aria-hidden="true" />
           </button>
-        </form>
-      )}
+          </form>
+        )}
 
-      <div className="music-player__controls">
-        <div className="music-player__playback-row">
+        <div className="music-player__controls">
+          <div className="music-player__playback-row">
           <button
             type="button"
             className="music-player__icon-button"
@@ -273,25 +283,26 @@ function MusicPlayer({
           <span className="music-player__time">
             {formatPlayerTime(safePlayedSeconds)} / {formatPlayerTime(durationSeconds)}
           </span>
+          </div>
         </div>
-      </div>
 
-      <div className="music-player__media music-player__media--hidden">
-        <ReactPlayer
-          ref={playerRef}
-          key={source.url}
-          src={source.url}
-          playing={isPlaying}
-          controls={false}
-          volume={volume}
-          muted={isMuted || volume === 0}
-          width="100%"
-          height="1px"
-          onTimeUpdate={handleTimeUpdate}
-          onDurationChange={handleDurationChange}
-        />
-      </div>
-    </aside>
+        <div className="music-player__media music-player__media--hidden">
+          <ReactPlayer
+            ref={playerRef}
+            key={source.url}
+            src={source.url}
+            playing={isPlaying}
+            controls={false}
+            volume={volume}
+            muted={isMuted || volume === 0}
+            width="100%"
+            height="1px"
+            onTimeUpdate={handleTimeUpdate}
+            onDurationChange={handleDurationChange}
+          />
+        </div>
+      </aside>
+    </>
   );
 }
 

@@ -20,6 +20,7 @@ import {
   useMemo,
   useState,
   type ComponentType,
+  type CSSProperties,
   type FormEvent,
   type ReactNode,
   type SVGProps,
@@ -656,12 +657,22 @@ function ImageDisplayControls({
 }) {
   const { t } = useLanguage();
   const selectedFitId =
-    blockImageFitOptions.find((option) => styleTextIncludes(value, option))?.id ??
+    [...blockImageFitOptions]
+      .sort(
+        (currentOption, nextOption) =>
+          nextOption.styleText.split(/\s+/).length -
+          currentOption.styleText.split(/\s+/).length,
+      )
+      .find((option) => styleTextIncludes(value, option))?.id ??
     blockImageFitOptions[0]?.id;
   const selectedPositionId =
     blockImagePositionOptions.find((option) =>
       styleTextIncludes(value, option),
     )?.id ?? blockImagePositionOptions[0]?.id;
+  const showPositionControls =
+    selectedFitId !== 'block-image-fit-original' &&
+    selectedFitId !== 'block-image-fit-stretch';
+  const showStretchWarning = selectedFitId === 'block-image-fit-stretch';
   const optionClass = (selected: boolean) =>
     `flex min-h-12 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
       selected
@@ -675,7 +686,7 @@ function ImageDisplayControls({
         <legend className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
           {t('imageFitLabel')}
         </legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2">
           {blockImageFitOptions.map((option) => {
             const meta = imageFitControlMeta[option.id];
             const Icon = meta?.icon ?? PhotoIcon;
@@ -701,43 +712,50 @@ function ImageDisplayControls({
             );
           })}
         </div>
+        {showStretchWarning && (
+          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+            {t('imageStretchWarning')}
+          </p>
+        )}
       </fieldset>
 
-      <fieldset>
-        <legend className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-          {t('imagePositionLabel')}
-        </legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {blockImagePositionOptions.map((option) => {
-            const meta = imagePositionControlMeta[option.id];
-            const Icon = meta?.icon ?? ViewfinderCircleIcon;
-            const label = meta ? t(meta.labelKey) : option.label;
-            const selected = option.id === selectedPositionId;
+      {showPositionControls && (
+        <fieldset>
+          <legend className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+            {t('imagePositionLabel')}
+          </legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {blockImagePositionOptions.map((option) => {
+              const meta = imagePositionControlMeta[option.id];
+              const Icon = meta?.icon ?? ViewfinderCircleIcon;
+              const label = meta ? t(meta.labelKey) : option.label;
+              const selected = option.id === selectedPositionId;
 
-            return (
-              <button
-                key={option.id}
-                type="button"
-                className={optionClass(selected)}
-                aria-pressed={selected}
-                title={label}
-                onClick={() =>
-                  onChange(
-                    toggleStyleOption(
-                      value,
-                      option,
-                      blockImagePositionOptions,
-                    ),
-                  )
-                }
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={optionClass(selected)}
+                  aria-pressed={selected}
+                  title={label}
+                  onClick={() =>
+                    onChange(
+                      toggleStyleOption(
+                        value,
+                        option,
+                        blockImagePositionOptions,
+                      ),
+                    )
+                  }
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 }
@@ -882,11 +900,11 @@ function EditorActions({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="flex gap-2 pt-4">
+    <div className="sticky bottom-0 z-10 -mx-4 mt-4 grid grid-cols-2 gap-2 border-t border-zinc-200 bg-white/95 px-4 pb-1 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
       <button
         type="submit"
         disabled={isSaving}
-        className="inline-flex items-center gap-2 rounded-lg bg-cyan-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-600 disabled:cursor-wait disabled:bg-zinc-500"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-cyan-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-600 disabled:cursor-wait disabled:bg-zinc-500"
       >
         <CheckIcon className="h-4 w-4" aria-hidden="true" />
         {isSaving ? t('actionSaving') : label}
@@ -895,7 +913,7 @@ function EditorActions({
         type="button"
         disabled={isSaving}
         onClick={onCancel}
-        className="rounded-lg border border-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:border-cyan-300 disabled:cursor-wait disabled:opacity-50 dark:border-zinc-800 dark:text-zinc-200"
+        className="min-h-11 rounded-lg border border-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-700 transition hover:border-cyan-300 disabled:cursor-wait disabled:opacity-50 dark:border-zinc-800 dark:text-zinc-200"
       >
         {t('actionCancel')}
       </button>
@@ -1331,8 +1349,12 @@ export default function UserCardsEditorPanel({
           <div className="mx-auto max-w-5xl">
             <div className="-m-2.5 mb-2 flex flex-wrap">
               <div
-                className={`p-2.5 ${getHorizontalPlacementClassFromStyleText(cardPreview.styleText)}`}
-                style={{ width: `${getSafeWidth(cardPreview.width)}%` }}
+                className={`w-full p-2.5 md:w-[var(--configured-card-width)] ${getHorizontalPlacementClassFromStyleText(cardPreview.styleText)}`}
+                style={
+                  {
+                    '--configured-card-width': `${getSafeWidth(cardPreview.width)}%`,
+                  } as CSSProperties
+                }
               >
                 <UserCard
                   card={cardPreview}

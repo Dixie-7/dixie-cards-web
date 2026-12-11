@@ -28,7 +28,9 @@ interface DragState {
 }
 
 const viewportPadding = 16;
+const compactViewportPadding = 8;
 const defaultWidth = 460;
+const compactViewportQuery = '(max-width: 767px)';
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -127,22 +129,41 @@ export default function FloatingEditorWindow({
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<Position | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
+  const [isCompactViewport, setIsCompactViewport] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia(compactViewportQuery).matches,
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(compactViewportQuery);
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsCompactViewport(event.matches);
+      setDragState(null);
+      setPosition(null);
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   useEffect(() => {
     const panel = panelRef.current;
 
-    if (!panel) {
+    if (!panel || isCompactViewport) {
       return;
     }
 
     setPosition(getDefaultPosition(panel, avoidSelector));
-  }, [avoidSelector, title]);
+  }, [avoidSelector, isCompactViewport, title]);
 
   useEffect(() => {
     const handleResize = () => {
       const panel = panelRef.current;
 
-      if (!panel) {
+      if (!panel || window.matchMedia(compactViewportQuery).matches) {
+        setPosition(null);
         return;
       }
 
@@ -161,7 +182,7 @@ export default function FloatingEditorWindow({
   }, [avoidSelector]);
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !panelRef.current) {
+    if (isCompactViewport || event.button !== 0 || !panelRef.current) {
       return;
     }
 
@@ -205,27 +226,45 @@ export default function FloatingEditorWindow({
     <aside
       ref={panelRef}
       data-slot="floating-editor"
-      className="fixed z-50 flex max-h-[calc(100vh-2rem)] w-[calc(100vw_-_2rem)] max-w-[29rem] flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-2xl shadow-zinc-950/20 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/40"
-      style={{
-        left: position?.x ?? viewportPadding,
-        top: position?.y ?? 96,
-      }}
+      className="fixed z-50 flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-2xl shadow-zinc-950/20 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/40"
+      style={
+        isCompactViewport
+          ? {
+              inset: compactViewportPadding,
+              width: 'auto',
+              maxWidth: 'none',
+              maxHeight: 'none',
+            }
+          : {
+              left: position?.x ?? viewportPadding,
+              top: position?.y ?? 96,
+              width: `calc(100vw - ${viewportPadding * 2}px)`,
+              maxWidth: '29rem',
+              maxHeight: `calc(100vh - ${viewportPadding * 2}px)`,
+            }
+      }
       aria-label={title}
     >
       <div
-        className="flex cursor-grab touch-none items-start justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3 active:cursor-grabbing dark:border-zinc-800 dark:bg-zinc-900"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        className={`flex items-start justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900 ${
+          isCompactViewport
+            ? 'cursor-default'
+            : 'cursor-grab touch-none active:cursor-grabbing'
+        }`}
+        onPointerDown={isCompactViewport ? undefined : handlePointerDown}
+        onPointerMove={isCompactViewport ? undefined : handlePointerMove}
+        onPointerUp={isCompactViewport ? undefined : handlePointerUp}
+        onPointerCancel={isCompactViewport ? undefined : handlePointerUp}
       >
         <div>
           <p className="text-sm font-semibold text-zinc-950 dark:text-white">
             {title}
           </p>
-          <p className="mt-0.5 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
-            {description}
-          </p>
+          {!isCompactViewport && (
+            <p className="mt-0.5 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+              {description}
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -239,7 +278,7 @@ export default function FloatingEditorWindow({
         </button>
       </div>
 
-      <div className="overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {children}
       </div>
     </aside>

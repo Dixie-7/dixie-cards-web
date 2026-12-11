@@ -18,7 +18,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { motion } from 'motion/react';
 import ReactPlayer from 'react-player';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { UserCardBlockDto } from '@/features/cards/types/userCard.types';
 import { useLanguage } from '@/shared/i18n/useLanguage';
 import {
@@ -381,11 +381,17 @@ export default function UserCardBlock({
   const horizontalAlign = getHorizontalPlacementClassFromStyleText(block.styleText);
   const styleText = normalizeStyleText(block.styleText);
   const customColorStyles = getCustomColorStylesFromStyleText(styleText);
+  const usesTransparentImageFrame =
+    isImageBlock && styleText.includes('[&_[data-block-image]]:object-contain');
 
   return (
     <div
-      className={`relative p-2.5 ${verticalAlign} ${horizontalAlign}`}
-      style={{ width: `${getSafeWidth(block.width)}%` }}
+      className={`relative w-full p-2.5 md:w-[var(--configured-block-width)] ${verticalAlign} ${horizontalAlign}`}
+      style={
+        {
+          '--configured-block-width': `${getSafeWidth(block.width)}%`,
+        } as CSSProperties
+      }
       data-user-card-block-id={block.id}
     >
       {actions && (
@@ -433,7 +439,11 @@ export default function UserCardBlock({
         )}
 
         {isImageBlock && block.mediaUrl && (
-          <figure className={templateStyles.figureFrame}>
+          <figure
+            className={templateStyles.figureFrame}
+            data-block-image-frame
+            style={usesTransparentImageFrame ? { backgroundColor: 'transparent' } : undefined}
+          >
             <img
               src={block.mediaUrl}
               alt={block.title ?? block.caption ?? 'Portfolio media'}

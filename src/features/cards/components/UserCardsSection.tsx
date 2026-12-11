@@ -6,6 +6,7 @@ import {
   getPlacementClassFromStyleText,
 } from '@/features/cards/services/styleText';
 import { useLanguage } from '@/shared/i18n/useLanguage';
+import type { CSSProperties } from 'react';
 
 const mainCardTitle = 'MainCard';
 
@@ -27,8 +28,8 @@ function getSafeWidth(width: number) {
 
 function getWidthStyle(width: number) {
   return {
-    width: `${getSafeWidth(width)}%`,
-  };
+    '--configured-card-width': `${getSafeWidth(width)}%`,
+  } as CSSProperties;
 }
 
 export default function UserCardsSection({
@@ -61,7 +62,7 @@ export default function UserCardsSection({
           {sortedCards.map((card) => (
             <div
               key={card.id}
-              className={`p-2.5 ${getPlacementClassFromStyleText(card.styleText)} ${getHorizontalPlacementClassFromStyleText(card.styleText)}`}
+              className={`w-full p-2.5 md:w-[var(--configured-card-width)] ${getPlacementClassFromStyleText(card.styleText)} ${getHorizontalPlacementClassFromStyleText(card.styleText)}`}
               style={getWidthStyle(card.width)}
             >
               <UserCard
