@@ -1,5 +1,6 @@
 import type {
   UserCardBlockDto,
+  UserCardBlockType,
   UserCardDto,
 } from '@/features/cards/types/userCard.types';
 import type { UserContactDto } from '@/features/contact/types/contact.types';
@@ -318,7 +319,7 @@ function normalizeCardBlock(
   return {
     id: readNumber(value, 'id', 'Id') ?? fallbackId,
     userCardId,
-    type,
+    type: type as UserCardBlockType,
     title: readNullableString(value, 'title', 'Title') ?? null,
     content: readNullableString(value, 'content', 'Content') ?? null,
     mediaUrl: readNullableString(value, 'mediaUrl', 'MediaUrl') ?? null,

@@ -44,6 +44,10 @@ function readString(
 }
 
 export function getResponseMessage(value: unknown, fallback: string) {
+  if (typeof value === 'string') {
+    return value.trim() || fallback;
+  }
+
   if (!isRecord(value)) {
     return fallback;
   }

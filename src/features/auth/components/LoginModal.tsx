@@ -165,7 +165,7 @@ const LoginModal: React.FC<LoginModalProps> = ({
     clearFeedback();
 
     try {
-      const message = await register(credentials);
+      const result = await register(credentials);
 
       setUsernameOrEmail(credentials.email);
       setRegisterUsername('');
@@ -174,7 +174,7 @@ const LoginModal: React.FC<LoginModalProps> = ({
       setConfirmPassword('');
       setMode('login');
       setSuccessMessage(
-        message ??
+        result.message ||
           t('authRegisterSuccess'),
       );
     } catch (unknownError) {

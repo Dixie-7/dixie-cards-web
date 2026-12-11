@@ -8,8 +8,8 @@ import type {
   LoginResultDto,
   ResendVerificationRequestDto,
   RegisterRequestDto,
-  RegisterResponseDto,
   RegisterResultDto,
+  UserDto,
   VerifyEmailRequestDto,
 } from '@/features/auth/types/auth.types';
 import {
@@ -17,7 +17,11 @@ import {
   validateLoginRequest,
   validateRegisterRequest,
 } from '@/features/auth/services/authValidation';
-import { apiClient, isMockEnabled } from '@/shared/api/apiClient';
+import {
+  apiClient,
+  getResponseMessage,
+  isMockEnabled,
+} from '@/shared/api/apiClient';
 
 const authEndpoints = {
   login: '/api/Auth/login',
@@ -79,6 +83,33 @@ function normalizeErrorCode(value: string | undefined) {
   return value as AuthErrorCode | undefined;
 }
 
+function readAuthErrorCode(value: unknown) {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  return normalizeErrorCode(
+    readString(value, 'errorCode', 'ErrorCode') ??
+      readString(value, 'code', 'Code'),
+  );
+}
+
+function getLoginHttpErrorCode(status: number): AuthErrorCode {
+  if (status === 401) {
+    return 'INVALID_CREDENTIALS';
+  }
+
+  if (status === 429) {
+    return 'RATE_LIMITED';
+  }
+
+  if (status >= 500) {
+    return 'SERVER_ERROR';
+  }
+
+  return 'UNEXPECTED_ERROR';
+}
+
 function normalizeLoginResponse(value: unknown): LoginResponseDto | undefined {
   if (!isRecord(value)) {
     return undefined;
@@ -103,28 +134,25 @@ function normalizeLoginResponse(value: unknown): LoginResponseDto | undefined {
   };
 }
 
-function normalizeRegisterResponse(
-  value: unknown,
-): RegisterResponseDto | undefined {
+function normalizeUser(value: unknown): UserDto | undefined {
   if (!isRecord(value)) {
     return undefined;
   }
 
-  const userId =
-    readNumber(value, 'userId', 'UserId') ?? readNumber(value, 'id', 'Id');
+  const id = readNumber(value, 'id', 'Id');
   const username = readString(value, 'username', 'Username');
   const email = readString(value, 'email', 'Email');
+  const createdAt = readString(value, 'createdAt', 'CreatedAt');
 
-  if (userId === undefined || !username || !email) {
+  if (id === undefined || !username || !email || !createdAt) {
     return undefined;
   }
 
   return {
-    userId,
+    id,
     username,
     email,
-    verificationSent:
-      readBoolean(value, 'verificationSent', 'VerificationSent') ?? true,
+    createdAt,
   };
 }
 
@@ -141,7 +169,7 @@ function normalizeLoginResult(value: unknown): LoginResultDto | undefined {
 
   return {
     success,
-    errorCode: normalizeErrorCode(readString(value, 'errorCode', 'ErrorCode')),
+    errorCode: readAuthErrorCode(value),
     message: readString(value, 'message', 'Message'),
     data: normalizeLoginResponse(value.data ?? value.Data),
   };
@@ -152,17 +180,23 @@ function normalizeRegisterResult(value: unknown): RegisterResultDto | undefined 
     return undefined;
   }
 
-  const success = readBoolean(value, 'success', 'Success');
+  const user = normalizeUser(value.user ?? value.User);
+  const verificationEmailSent = readBoolean(
+    value,
+    'verificationEmailSent',
+    'VerificationEmailSent',
+  );
+  const message = readString(value, 'message', 'Message');
 
-  if (success === undefined) {
+  if (!user || verificationEmailSent === undefined || message === undefined) {
     return undefined;
   }
 
   return {
-    success,
-    errorCode: normalizeErrorCode(readString(value, 'errorCode', 'ErrorCode')),
-    message: readString(value, 'message', 'Message'),
-    data: normalizeRegisterResponse(value.data ?? value.Data),
+    user,
+    verificationEmailSent,
+    code: readString(value, 'code', 'Code') ?? null,
+    message,
   };
 }
 
@@ -210,21 +244,17 @@ function validateLoginPayload(payload: LoginRequestDto): LoginResultDto | null {
 
 function validateRegisterPayload(
   payload: RegisterRequestDto,
-): RegisterResultDto | null {
+): string | null {
   const errors = validateRegisterRequest(payload);
 
   if (!hasValidationErrors(errors)) {
     return null;
   }
 
-  return {
-    success: false,
-    errorCode: 'VALIDATION_ERROR',
-    message: createValidationMessage(
-      errors,
-      'Ingresa datos validos para crear la cuenta.',
-    ),
-  };
+  return createValidationMessage(
+    errors,
+    'Ingresa datos validos para crear la cuenta.',
+  );
 }
 
 function createMockJwt(userId: number, expiration: string) {
@@ -324,7 +354,7 @@ async function registerWithMock(
   const validationError = validateRegisterPayload(payload);
 
   if (validationError) {
-    return validationError;
+    throw new Error(validationError);
   }
 
   const normalizedUsername = normalizeIdentifier(payload.username);
@@ -334,11 +364,7 @@ async function registerWithMock(
   );
 
   if (isEmailTaken) {
-    return {
-      success: false,
-      errorCode: 'EMAIL_ALREADY_EXISTS',
-      message: 'Ya existe una cuenta registrada con ese email.',
-    };
+    throw new Error('Ya existe una cuenta registrada con ese email.');
   }
 
   const isUsernameTaken = authUsersStore.some(
@@ -346,11 +372,7 @@ async function registerWithMock(
   );
 
   if (isUsernameTaken) {
-    return {
-      success: false,
-      errorCode: 'USERNAME_ALREADY_EXISTS',
-      message: 'Ese username ya esta en uso.',
-    };
+    throw new Error('Ese username ya esta en uso.');
   }
 
   const createdUser: MockAuthUser = {
@@ -358,23 +380,23 @@ async function registerWithMock(
     username: payload.username.trim(),
     email: payload.email.trim().toLowerCase(),
     password: payload.password,
-    isActive: false,
-    isEmailVerified: false,
+    isActive: true,
+    isEmailVerified: true,
     createdAt: new Date().toISOString(),
   };
 
   authUsersStore = [...authUsersStore, createdUser];
 
   return {
-    success: true,
-    message:
-      'Registro exitoso. Te enviamos un correo para verificar y activar tu cuenta.',
-    data: {
-      userId: createdUser.id,
+    user: {
+      id: createdUser.id,
       username: createdUser.username,
       email: createdUser.email,
-      verificationSent: true,
+      createdAt: createdUser.createdAt,
     },
+    verificationEmailSent: false,
+    code: null,
+    message: 'Registro exitoso. Ya puedes iniciar sesion.',
   };
 }
 
@@ -414,7 +436,14 @@ async function loginWithApi(
     const result = normalizeLoginResult(response.data);
 
     if (result) {
-      return result;
+      return response.ok
+        ? result
+        : {
+            ...result,
+            success: false,
+            errorCode:
+              result.errorCode ?? getLoginHttpErrorCode(response.status),
+          };
     }
 
     const data = normalizeLoginResponse(response.data);
@@ -428,10 +457,14 @@ async function loginWithApi(
     }
 
     if (!response.ok) {
+      const serverMessage = getResponseMessage(response.data, '').trim();
+
       return {
         success: false,
-        errorCode: 'UNEXPECTED_ERROR',
-        message: `No se pudo iniciar sesion. Estado HTTP ${response.status}.`,
+        errorCode:
+          readAuthErrorCode(response.data) ??
+          getLoginHttpErrorCode(response.status),
+        message: serverMessage || undefined,
       };
     }
 
@@ -443,8 +476,7 @@ async function loginWithApi(
   } catch {
     return {
       success: false,
-      errorCode: 'UNEXPECTED_ERROR',
-      message: 'No se pudo conectar con el servidor de autenticacion.',
+      errorCode: 'NETWORK_ERROR',
     };
   }
 }
@@ -455,52 +487,39 @@ async function registerWithApi(
   const validationError = validateRegisterPayload(payload);
 
   if (validationError) {
-    return validationError;
+    throw new Error(validationError);
   }
 
   try {
     const response = await apiClient.request(authEndpoints.register, {
       method: 'POST',
       body: payload,
+      fallbackErrorMessage: 'No se pudo conectar con el servidor de autenticacion.',
       throwOnHttpError: false,
     });
-    const jsonResponse = response.data;
-    const result = normalizeRegisterResult(jsonResponse);
-
-    if (result) {
-      return result;
-    }
-
-    const data = normalizeRegisterResponse(jsonResponse);
-
-    if (response.ok && data) {
-      return {
-        success: true,
-        message:
-          'Registro exitoso. Revisa tu correo para verificar y activar tu cuenta.',
-        data,
-      };
-    }
 
     if (!response.ok) {
-      return {
-        success: false,
-        errorCode: 'UNEXPECTED_ERROR',
-        message: `No se pudo completar el registro. Estado HTTP ${response.status}.`,
-      };
+      throw new Error(
+        getResponseMessage(
+          response.data,
+          `No se pudo completar el registro. Estado HTTP ${response.status}.`,
+        ),
+      );
     }
 
-    return {
-      success: false,
-      errorCode: 'UNEXPECTED_ERROR',
-      message: 'El servidor devolvio una respuesta de registro invalida.',
-    };
-  } catch {
-    return {
-      success: false,
-      errorCode: 'UNEXPECTED_ERROR',
-      message: 'No se pudo conectar con el servidor de autenticacion.',
-    };
+    const result = normalizeRegisterResult(response.data);
+
+    if (!result) {
+      throw new Error('El servidor devolvio una respuesta de registro invalida.');
+    }
+
+    return result;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+
+    throw new Error('No se pudo conectar con el servidor de autenticacion.');
   }
 }
 

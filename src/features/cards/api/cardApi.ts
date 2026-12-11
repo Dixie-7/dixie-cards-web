@@ -2,6 +2,7 @@ import { userCardsMock } from '@/features/cards/mocks/userCards.mock';
 import type {
   UserCardBlockDto,
   UserCardBlockPayload,
+  UserCardBlockType,
   UserCardDto,
   UserCardPayload,
 } from '@/features/cards/types/userCard.types';
@@ -146,7 +147,7 @@ function normalizeUserCardBlock(
   return {
     id,
     userCardId,
-    type,
+    type: type as UserCardBlockType,
     title: readNullableString(value, 'title', 'Title') ?? null,
     content: readNullableString(value, 'content', 'Content') ?? null,
     mediaUrl: readNullableString(value, 'mediaUrl', 'MediaUrl') ?? null,

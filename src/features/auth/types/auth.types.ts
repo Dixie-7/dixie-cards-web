@@ -24,13 +24,6 @@ export interface RegisterRequestDto {
   password: string;
 }
 
-export interface RegisterResponseDto {
-  userId: number;
-  username: string;
-  email: string;
-  verificationSent: boolean;
-}
-
 export type AuthErrorCode =
   | 'VALIDATION_ERROR'
   | 'INVALID_CREDENTIALS'
@@ -40,6 +33,8 @@ export type AuthErrorCode =
   | 'USERNAME_ALREADY_EXISTS'
   | 'SESSION_EXPIRED'
   | 'RATE_LIMITED'
+  | 'NETWORK_ERROR'
+  | 'SERVER_ERROR'
   | 'UNEXPECTED_ERROR';
 
 export interface LoginResultDto {
@@ -50,10 +45,10 @@ export interface LoginResultDto {
 }
 
 export interface RegisterResultDto {
-  success: boolean;
-  errorCode?: AuthErrorCode;
-  message?: string;
-  data?: RegisterResponseDto;
+  user: UserDto;
+  verificationEmailSent: boolean;
+  code: string | null;
+  message: string;
 }
 
 export interface AuthActionResultDto {

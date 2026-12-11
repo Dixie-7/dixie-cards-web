@@ -57,6 +57,67 @@ export const blockTemplateOptions: TemplateOption[] = [
   { value: 'main-photo', label: 'Main Photo' },
 ];
 
+export const blockImageFitOptions: StyleOption[] = [
+  {
+    id: 'block-image-fit-cover',
+    label: 'Cubrir',
+    styleText: '[&_[data-block-image]]:object-cover',
+    group: 'imageFit',
+  },
+  {
+    id: 'block-image-fit-contain',
+    label: 'Imagen completa',
+    styleText: '[&_[data-block-image]]:object-contain',
+    group: 'imageFit',
+  },
+  {
+    id: 'block-image-fit-original',
+    label: 'Tamano original',
+    styleText:
+      '[&_[data-block-image]]:aspect-auto [&_[data-block-image]]:h-auto [&_[data-block-image]]:object-contain',
+    group: 'imageFit',
+  },
+  {
+    id: 'block-image-fit-stretch',
+    label: 'Estirar',
+    styleText: '[&_[data-block-image]]:object-fill',
+    group: 'imageFit',
+  },
+];
+
+export const blockImagePositionOptions: StyleOption[] = [
+  {
+    id: 'block-image-position-center',
+    label: 'Centro',
+    styleText: '[&_[data-block-image]]:object-center',
+    group: 'imagePosition',
+  },
+  {
+    id: 'block-image-position-top',
+    label: 'Arriba',
+    styleText: '[&_[data-block-image]]:object-top',
+    group: 'imagePosition',
+  },
+  {
+    id: 'block-image-position-bottom',
+    label: 'Abajo',
+    styleText: '[&_[data-block-image]]:object-bottom',
+    group: 'imagePosition',
+  },
+  {
+    id: 'block-image-position-left',
+    label: 'Izquierda',
+    styleText: '[&_[data-block-image]]:object-left',
+    group: 'imagePosition',
+  },
+  {
+    id: 'block-image-position-right',
+    label: 'Derecha',
+    styleText: '[&_[data-block-image]]:object-right',
+    group: 'imagePosition',
+  },
+];
+
 export const cardStyleOptions: StyleOption[] = [
   { id: 'card-text-left', label: 'Texto izquierda', styleText: 'text-left [&_*]:text-left', group: 'textAlign' },
   { id: 'card-text-center', label: 'Texto centro', styleText: 'text-center [&_*]:text-center', group: 'textAlign' },

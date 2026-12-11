@@ -288,9 +288,9 @@ export default function LanguagesEditorPanel({
             <h2 className="mt-2 text-3xl font-semibold text-zinc-950 dark:text-white">
               {t('languagesTitle')}
             </h2>
-            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+            {/* <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
               {t('contactUser')} #{currentUserId}
-            </p>
+            </p> */}
           </div>
           <button
             type="button"

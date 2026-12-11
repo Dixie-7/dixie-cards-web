@@ -96,7 +96,7 @@ function CapabilityPreview({ index }: { index: number }) {
           {landingDemoCards[0].title}
         </span>
         <div>
-          {['text', 'list', 'image', 'video', 'quote'].map((blockType) => (
+          {['text', 'list', 'image', 'video', 'file', 'quote'].map((blockType) => (
             <span key={blockType}>{blockType}</span>
           ))}
         </div>

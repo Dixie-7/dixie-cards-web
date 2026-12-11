@@ -53,7 +53,7 @@ export const landingContent: Record<LandingLanguage, LandingContent> = {
         },
         {
           title: 'Contenido propio',
-          description: 'Cards con bloques de texto, listas, imágenes, video y citas.',
+          description: 'Cards con bloques de texto, listas, imágenes, video, archivos y citas.',
           detail: '04 / Tu formato',
         },
         {
@@ -76,7 +76,7 @@ export const landingContent: Record<LandingLanguage, LandingContent> = {
       bullets: [
         'Ordená cards, bloques, proyectos, skills e idiomas',
         'Activá solo las secciones y datos que quieras mostrar',
-        'Combiná texto, listas, imágenes, video y citas',
+        'Combiná texto, listas, imágenes, video, archivos y citas',
       ],
       panelLabel: 'Editor de portfolio',
       liveLabel: 'Cambios guardados',
@@ -215,7 +215,7 @@ export const landingContent: Record<LandingLanguage, LandingContent> = {
         },
         {
           title: 'Custom content',
-          description: 'Cards with text, list, image, video and quote blocks.',
+          description: 'Cards with text, list, image, video, file and quote blocks.',
           detail: '04 / Your format',
         },
         {
@@ -238,7 +238,7 @@ export const landingContent: Record<LandingLanguage, LandingContent> = {
       bullets: [
         'Order cards, blocks, projects, skills and languages',
         'Enable only the sections and details you want to show',
-        'Combine text, lists, images, video and quotes',
+        'Combine text, lists, images, video, files and quotes',
       ],
       panelLabel: 'Portfolio editor',
       liveLabel: 'Changes saved',

@@ -4,6 +4,7 @@ import type {
   LoginRequestDto,
   ResendVerificationRequestDto,
   RegisterRequestDto,
+  RegisterResultDto,
   VerifyEmailRequestDto,
 } from '@/features/auth/types/auth.types';
 
@@ -13,7 +14,7 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginRequestDto) => Promise<void>;
-  register: (credentials: RegisterRequestDto) => Promise<string | undefined>;
+  register: (credentials: RegisterRequestDto) => Promise<RegisterResultDto>;
   resendVerification: (
     payload: ResendVerificationRequestDto,
   ) => Promise<string | undefined>;

@@ -1,7 +1,18 @@
+export type UserCardBlockType =
+  | 'text'
+  | 'image'
+  | 'imageText'
+  | 'quote'
+  | 'list'
+  | 'media'
+  | 'highlight'
+  | 'video'
+  | 'file';
+
 export interface UserCardBlockDto {
   id: number;
   userCardId: number;
-  type: string;
+  type: UserCardBlockType;
   title?: string | null;
   content?: string | null;
   mediaUrl?: string | null;

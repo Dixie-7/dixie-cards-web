@@ -1,11 +1,20 @@
 import {
   AdjustmentsHorizontalIcon,
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  ArrowsPointingInIcon,
+  ArrowsPointingOutIcon,
+  ArrowsRightLeftIcon,
   CheckIcon,
   DocumentTextIcon,
   PaintBrushIcon,
+  PhotoIcon,
   PlusIcon,
   Squares2X2Icon,
   SwatchIcon,
+  ViewfinderCircleIcon,
 } from '@heroicons/react/24/outline';
 import {
   useMemo,
@@ -17,6 +26,8 @@ import {
 } from 'react';
 import {
   blockIconOptions,
+  blockImageFitOptions,
+  blockImagePositionOptions,
   blockStyleOptions,
   blockTemplateOptions,
   cardStyleOptions,
@@ -26,6 +37,7 @@ import type { StyleOption, TemplateOption } from '@/features/cards/constants/car
 import type {
   UserCardBlockDto,
   UserCardBlockPayload,
+  UserCardBlockType,
   UserCardDto,
   UserCardPayload,
 } from '@/features/cards/types/userCard.types';
@@ -46,6 +58,7 @@ import UserCardsSection from './UserCardsSection';
 import type { StatusToastKind } from '@/shared/components/StatusToast';
 import LoadingState from '@/shared/components/LoadingState';
 import { useLanguage } from '@/shared/i18n/useLanguage';
+import type { TranslationKey } from '@/shared/i18n/translations';
 
 interface UserCardsEditorPanelProps {
   cards: UserCardDto[];
@@ -84,6 +97,69 @@ type BlockEditor =
   | { mode: 'create'; cardId: number }
   | { mode: 'edit'; cardId: number; blockId: number };
 type EditorSectionIcon = ComponentType<SVGProps<SVGSVGElement>>;
+
+const blockTypeOptions = [
+  { value: 'text', labelKey: 'blockTypeText' },
+  { value: 'image', labelKey: 'blockTypeImage' },
+  { value: 'imageText', labelKey: 'blockTypeImageText' },
+  { value: 'quote', labelKey: 'blockTypeQuote' },
+  { value: 'list', labelKey: 'blockTypeList' },
+  { value: 'media', labelKey: 'blockTypeMedia' },
+  { value: 'highlight', labelKey: 'blockTypeHighlight' },
+  { value: 'video', labelKey: 'blockTypeVideo' },
+  { value: 'file', labelKey: 'blockTypeFile' },
+] satisfies ReadonlyArray<{
+  value: UserCardBlockType;
+  labelKey: TranslationKey;
+}>;
+
+const imageFitControlMeta: Record<
+  string,
+  { labelKey: TranslationKey; icon: EditorSectionIcon }
+> = {
+  'block-image-fit-cover': {
+    labelKey: 'imageFitCover',
+    icon: ArrowsPointingOutIcon,
+  },
+  'block-image-fit-contain': {
+    labelKey: 'imageFitContain',
+    icon: ArrowsPointingInIcon,
+  },
+  'block-image-fit-original': {
+    labelKey: 'imageFitOriginal',
+    icon: PhotoIcon,
+  },
+  'block-image-fit-stretch': {
+    labelKey: 'imageFitStretch',
+    icon: ArrowsRightLeftIcon,
+  },
+};
+
+const imagePositionControlMeta: Record<
+  string,
+  { labelKey: TranslationKey; icon: EditorSectionIcon }
+> = {
+  'block-image-position-center': {
+    labelKey: 'imagePositionCenter',
+    icon: ViewfinderCircleIcon,
+  },
+  'block-image-position-top': {
+    labelKey: 'imagePositionTop',
+    icon: ArrowUpIcon,
+  },
+  'block-image-position-bottom': {
+    labelKey: 'imagePositionBottom',
+    icon: ArrowDownIcon,
+  },
+  'block-image-position-left': {
+    labelKey: 'imagePositionLeft',
+    icon: ArrowLeftIcon,
+  },
+  'block-image-position-right': {
+    labelKey: 'imagePositionRight',
+    icon: ArrowRightIcon,
+  },
+};
 
 const styleOptionGroupLabels: Record<string, string> = {
   accent: 'Acento',
@@ -196,6 +272,15 @@ function getSafeSortOrder(sortOrder: number) {
   return Math.max(0, Math.round(sortOrder));
 }
 
+function isExternalHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function createEmptyCardDraft(cards: UserCardDto[], defaultTitle = 'New portfolio card'): CardDraft {
   return {
     title: defaultTitle,
@@ -261,7 +346,7 @@ function getCardPayload(draft: CardDraft): UserCardPayload {
 
 function getBlockPayload(draft: BlockDraft): UserCardBlockPayload {
   return {
-    type: draft.type.trim() || 'text',
+    type: (draft.type.trim() || 'text') as UserCardBlockType,
     title: draft.title?.trim() || null,
     content: draft.content?.trim() || null,
     mediaUrl: draft.mediaUrl?.trim() || null,
@@ -559,6 +644,101 @@ function EditorSection({
       </div>
       {children}
     </section>
+  );
+}
+
+function ImageDisplayControls({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useLanguage();
+  const selectedFitId =
+    blockImageFitOptions.find((option) => styleTextIncludes(value, option))?.id ??
+    blockImageFitOptions[0]?.id;
+  const selectedPositionId =
+    blockImagePositionOptions.find((option) =>
+      styleTextIncludes(value, option),
+    )?.id ?? blockImagePositionOptions[0]?.id;
+  const optionClass = (selected: boolean) =>
+    `flex min-h-12 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+      selected
+        ? 'border-cyan-500 bg-cyan-50 text-cyan-800 ring-1 ring-cyan-500/20 dark:border-cyan-300 dark:bg-cyan-400/10 dark:text-cyan-100'
+        : 'border-zinc-200 bg-white text-zinc-600 hover:border-cyan-300 hover:text-cyan-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:border-cyan-500/50 dark:hover:text-cyan-200'
+    }`;
+
+  return (
+    <div className="space-y-5">
+      <fieldset>
+        <legend className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+          {t('imageFitLabel')}
+        </legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {blockImageFitOptions.map((option) => {
+            const meta = imageFitControlMeta[option.id];
+            const Icon = meta?.icon ?? PhotoIcon;
+            const label = meta ? t(meta.labelKey) : option.label;
+            const selected = option.id === selectedFitId;
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={optionClass(selected)}
+                aria-pressed={selected}
+                title={label}
+                onClick={() =>
+                  onChange(
+                    toggleStyleOption(value, option, blockImageFitOptions),
+                  )
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+          {t('imagePositionLabel')}
+        </legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {blockImagePositionOptions.map((option) => {
+            const meta = imagePositionControlMeta[option.id];
+            const Icon = meta?.icon ?? ViewfinderCircleIcon;
+            const label = meta ? t(meta.labelKey) : option.label;
+            const selected = option.id === selectedPositionId;
+
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className={optionClass(selected)}
+                aria-pressed={selected}
+                title={label}
+                onClick={() =>
+                  onChange(
+                    toggleStyleOption(
+                      value,
+                      option,
+                      blockImagePositionOptions,
+                    ),
+                  )
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+    </div>
   );
 }
 
@@ -932,6 +1112,24 @@ export default function UserCardsEditorPanel({
       return;
     }
 
+    if (blockDraft.type.trim().toLowerCase() === 'file') {
+      const fileUrl = blockDraft.mediaUrl?.trim() ?? '';
+
+      if (!fileUrl) {
+        const message = t('blockFileUrlRequired');
+        setMutationError(message);
+        onFeedback?.(message, 'error');
+        return;
+      }
+
+      if (!isExternalHttpUrl(fileUrl)) {
+        const message = t('blockFileUrlInvalid');
+        setMutationError(message);
+        onFeedback?.(message, 'error');
+        return;
+      }
+    }
+
     setIsSaving(true);
 
     try {
@@ -1014,7 +1212,7 @@ export default function UserCardsEditorPanel({
     }
 
     return (
-      <form onSubmit={handleSaveBlock} className={formClass}>
+      <form onSubmit={handleSaveBlock} className={formClass} noValidate>
         <BlockFields
           draft={blockDraft}
           sortOrderMax={Math.max(
@@ -1299,7 +1497,11 @@ function BlockFields({
   sortOrderMax: number;
   onChange: React.Dispatch<React.SetStateAction<BlockDraft>>;
 }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
+  const normalizedBlockType = draft.type.trim().toLowerCase();
+  const isFileBlock = normalizedBlockType === 'file';
+  const isImageBlock =
+    normalizedBlockType === 'image' || normalizedBlockType === 'media';
 
   return (
     <div className="space-y-4">
@@ -1316,17 +1518,16 @@ function BlockFields({
               onChange={(event) =>
                 onChange((currentDraft) => ({
                   ...currentDraft,
-                  type: event.target.value,
+                  type: event.target.value as UserCardBlockType,
                 }))
               }
               className={fieldClass}
             >
-              <option value="text">{language === 'es' ? 'Texto' : 'Text'}</option>
-              <option value="media">Media</option>
-              <option value="image">{language === 'es' ? 'Imagen' : 'Image'}</option>
-              <option value="video">Video</option>
-              <option value="list">{language === 'es' ? 'Lista' : 'List'}</option>
-              <option value="quote">{language === 'es' ? 'Cita' : 'Quote'}</option>
+              {blockTypeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {t(option.labelKey)}
+                </option>
+              ))}
             </select>
           </label>
           <TemplateSelect
@@ -1381,14 +1582,21 @@ function BlockFields({
             />
           </label>
           <label>
-            <span className={labelClass}>{t('editorMediaUrl')}</span>
+            <span className={labelClass}>
+              {isFileBlock ? t('editorFileUrl') : t('editorMediaUrl')}
+            </span>
             <input
+              type={isFileBlock ? 'url' : 'text'}
               value={draft.mediaUrl ?? ''}
               onChange={(event) =>
                 onChange((currentDraft) => ({
                   ...currentDraft,
                   mediaUrl: event.target.value,
                 }))
+              }
+              required={isFileBlock}
+              placeholder={
+                isFileBlock ? 'https://example.com/document.pdf' : undefined
               }
               className={fieldClass}
             />
@@ -1422,6 +1630,21 @@ function BlockFields({
           </label>
         </div>
       </EditorSection>
+
+      {isImageBlock && (
+        <EditorSection
+          title={t('imageDisplayTitle')}
+          description={t('imageDisplayDescription')}
+          icon={PhotoIcon}
+        >
+          <ImageDisplayControls
+            value={draft.styleText ?? ''}
+            onChange={(styleText) =>
+              onChange((currentDraft) => ({ ...currentDraft, styleText }))
+            }
+          />
+        </EditorSection>
+      )}
 
       <EditorSection
         title={t('blockStyles')}

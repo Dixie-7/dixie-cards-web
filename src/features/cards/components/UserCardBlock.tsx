@@ -1,9 +1,11 @@
 import {
+  ArrowTopRightOnSquareIcon,
   BoltIcon,
   ChartBarIcon,
   CodeBracketIcon,
   CommandLineIcon,
   CpuChipIcon,
+  DocumentArrowDownIcon,
   DocumentTextIcon,
   GlobeAltIcon,
   LightBulbIcon,
@@ -18,6 +20,7 @@ import { motion } from 'motion/react';
 import ReactPlayer from 'react-player';
 import type { ReactNode } from 'react';
 import type { UserCardBlockDto } from '@/features/cards/types/userCard.types';
+import { useLanguage } from '@/shared/i18n/useLanguage';
 import {
   getCustomColorStylesFromStyleText,
   getHorizontalPlacementClassFromStyleText,
@@ -38,6 +41,7 @@ const blockIconMap = {
   command: CommandLineIcon,
   cpu: CpuChipIcon,
   document: DocumentTextIcon,
+  file: DocumentArrowDownIcon,
   globe: GlobeAltIcon,
   lightbulb: LightBulbIcon,
   text: DocumentTextIcon,
@@ -315,11 +319,43 @@ function getSafeWidth(width: number) {
   return Math.min(Math.max(width, 0), 100);
 }
 
+function getExternalFileDetails(value?: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  try {
+    const url = new URL(value);
+
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return null;
+    }
+
+    const encodedName = url.pathname.split('/').filter(Boolean).at(-1);
+    let name = encodedName ?? '';
+
+    try {
+      name = decodeURIComponent(name);
+    } catch {
+      // Keep the encoded filename when the URL contains malformed escapes.
+    }
+
+    return {
+      href: url.toString(),
+      host: url.hostname,
+      name,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function UserCardBlock({
   block,
   actions,
   showMetadata = false,
 }: UserCardBlockProps) {
+  const { t } = useLanguage();
   const normalizedType = block.type.trim().toLowerCase();
   const normalizedTemplate = block.template?.trim().toLowerCase() ?? 'default';
   const normalizedIcon = block.icon?.trim().toLowerCase() ?? '';
@@ -331,6 +367,10 @@ export default function UserCardBlock({
   const listItems = normalizedType === 'list' ? getListItems(block.content) : [];
   const isImageBlock = normalizedType === 'media' || normalizedType === 'image';
   const isVideoBlock = normalizedType === 'video';
+  const isFileBlock = normalizedType === 'file';
+  const fileDetails = isFileBlock
+    ? getExternalFileDetails(block.mediaUrl)
+    : null;
   const hasHeaderContent =
     Boolean(block.title) || (showMetadata && templateStyles.showEyebrow);
   const showIcon = templateStyles.showIcon && normalizedIcon !== 'none';
@@ -398,6 +438,7 @@ export default function UserCardBlock({
               src={block.mediaUrl}
               alt={block.title ?? block.caption ?? 'Portfolio media'}
               className={`${templateStyles.figure} w-full object-cover`}
+              data-block-image
             />
             {block.caption && (
               <figcaption
@@ -432,6 +473,54 @@ export default function UserCardBlock({
               </figcaption>
             )}
           </figure>
+        )}
+
+        {isFileBlock && (
+          <div className="space-y-3" data-block-content>
+            {block.content && (
+              <p
+                className={`text-left ${templateStyles.text} text-zinc-600 dark:text-zinc-300`}
+                style={customColorStyles.textStyle}
+              >
+                {block.content}
+              </p>
+            )}
+
+            {fileDetails && (
+              <a
+                href={fileDetails.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${t('fileOpen')}: ${block.caption || fileDetails.name || t('fileDocument')}`}
+                className={`${templateStyles.figureFrame} group flex items-center gap-3 p-4 transition hover:border-cyan-400 hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 dark:hover:border-cyan-400/40 dark:hover:bg-cyan-400/10`}
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-200">
+                  <DocumentArrowDownIcon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block truncate text-sm font-semibold text-zinc-950 dark:text-white">
+                    {block.caption || fileDetails.name || t('fileDocument')}
+                  </strong>
+                  <span className="mt-0.5 block truncate text-xs text-zinc-500 dark:text-zinc-400">
+                    {fileDetails.host}
+                  </span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-200">
+                  <span className="hidden sm:inline">{t('fileOpen')}</span>
+                  <ArrowTopRightOnSquareIcon
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  />
+                </span>
+              </a>
+            )}
+
+            {!fileDetails && block.mediaUrl && showMetadata && (
+              <p className="text-left text-sm text-red-600 dark:text-red-300">
+                {t('blockFileUrlInvalid')}
+              </p>
+            )}
+          </div>
         )}
 
         {normalizedType === 'quote' && block.content && (
@@ -472,6 +561,7 @@ export default function UserCardBlock({
 
         {!isImageBlock &&
           !isVideoBlock &&
+          !isFileBlock &&
           normalizedType !== 'quote' &&
           normalizedType !== 'list' && (
             <p
