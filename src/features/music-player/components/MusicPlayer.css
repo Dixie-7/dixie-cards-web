@@ -16,27 +16,6 @@
   height: 88px;
 }
 
-.music-player-spacer--compact {
-  height: 52px;
-}
-
-.music-player.music-player--compact {
-  width: 42px;
-  padding: 6px;
-}
-
-.music-player--compact .music-player__header,
-.music-player--compact .music-player__form,
-.music-player--compact .music-player__volume-popover,
-.music-player--compact .music-player__range,
-.music-player--compact .music-player__time {
-  display: none;
-}
-
-.music-player--compact .music-player__playback-row {
-  display: block;
-}
-
 .music-player__header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 28px;
@@ -272,5 +251,22 @@
 
   .music-player.music-player--compact {
     width: 40px;
+    padding: 6px;
+  }
+
+  .music-player-spacer--compact {
+    height: 52px;
+  }
+
+  .music-player--compact .music-player__header,
+  .music-player--compact .music-player__form,
+  .music-player--compact .music-player__volume-popover,
+  .music-player--compact .music-player__range,
+  .music-player--compact .music-player__time {
+    display: none;
+  }
+
+  .music-player--compact .music-player__playback-row {
+    display: block;
   }
 }

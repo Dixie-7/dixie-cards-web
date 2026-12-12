@@ -75,6 +75,34 @@ export function toggleStyleOption(
   return normalizeStyleText(nextTokens.join(' '));
 }
 
+export function clearStyleOptionGroup(
+  styleText: string | null | undefined,
+  group: string,
+  options: StyleOption[],
+) {
+  const groupTokens = options
+    .filter((option) => option.group === group)
+    .flatMap((option) => getTokens(option.styleText));
+
+  return normalizeStyleText(
+    removeTokens(getTokens(styleText), groupTokens).join(' '),
+  );
+}
+
+export function replaceStyleOption(
+  styleText: string | null | undefined,
+  option: StyleOption,
+  options: StyleOption[],
+) {
+  const clearedStyleText = clearStyleOptionGroup(
+    styleText,
+    option.group,
+    options,
+  );
+
+  return normalizeStyleText(`${clearedStyleText} ${option.styleText}`);
+}
+
 export function getPlacementClassFromStyleText(styleText?: string | null) {
   return getTokens(styleText).find((token) => placementClasses.has(token)) ?? '';
 }

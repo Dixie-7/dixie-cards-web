@@ -283,7 +283,11 @@ function PortfolioPage() {
         <MusicPlayer
           allowSourceEditing={false}
           compact={isEditMode}
-          sourceTitle={user?.username ? `Musica de ${user.username}` : 'Mi musica'}
+          sourceTitle={
+            user?.username
+              ? t('musicBy', { name: user.username })
+              : t('musicMy')
+          }
           sourceUrl={userConfig.songUrl}
           startPlaying={false}
         />

@@ -93,15 +93,21 @@ export const blockImagePositionOptions: StyleOption[] = [
     group: 'imagePosition',
   },
   {
+    id: 'block-image-position-top-left',
+    label: 'Arriba a la izquierda',
+    styleText: '[&_[data-block-image]]:object-left-top',
+    group: 'imagePosition',
+  },
+  {
     id: 'block-image-position-top',
     label: 'Arriba',
     styleText: '[&_[data-block-image]]:object-top',
     group: 'imagePosition',
   },
   {
-    id: 'block-image-position-bottom',
-    label: 'Abajo',
-    styleText: '[&_[data-block-image]]:object-bottom',
+    id: 'block-image-position-top-right',
+    label: 'Arriba a la derecha',
+    styleText: '[&_[data-block-image]]:object-right-top',
     group: 'imagePosition',
   },
   {
@@ -114,6 +120,24 @@ export const blockImagePositionOptions: StyleOption[] = [
     id: 'block-image-position-right',
     label: 'Derecha',
     styleText: '[&_[data-block-image]]:object-right',
+    group: 'imagePosition',
+  },
+  {
+    id: 'block-image-position-bottom-left',
+    label: 'Abajo a la izquierda',
+    styleText: '[&_[data-block-image]]:object-left-bottom',
+    group: 'imagePosition',
+  },
+  {
+    id: 'block-image-position-bottom',
+    label: 'Abajo',
+    styleText: '[&_[data-block-image]]:object-bottom',
+    group: 'imagePosition',
+  },
+  {
+    id: 'block-image-position-bottom-right',
+    label: 'Abajo a la derecha',
+    styleText: '[&_[data-block-image]]:object-right-bottom',
     group: 'imagePosition',
   },
 ];

@@ -45,3 +45,10 @@
 - Revisión manual pendiente:
 
 Actualizar los checkboxes solo tras verificar cada criterio. Usar `blocked` si un impedimento evita avanzar; `ready-for-review` si la implementación espera verificaciones; `completed` únicamente cuando todos los criterios y validaciones requeridas estén verificados. Mantener la tarea en `tasks/pending/` hasta completarla y entonces moverla a `tasks/completed/`, conservando el alcance original y el reporte. Seguir `AGENTS.md` para las reglas completas.
+
+## Símbolos y fragmentos relevantes
+
+- Archivo:
+- Componentes, funciones o claves a consultar:
+- Dependencias relevantes:
+- Lecturas completas necesarias:

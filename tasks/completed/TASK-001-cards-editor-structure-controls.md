@@ -2,8 +2,24 @@
 
 > Tarea derivada del plan UX aprobado para el panel de edición de cards y blocks. Ejecutar según `AGENTS.md` y mantener este archivo en `tasks/pending/` hasta cumplir todos los criterios.
 
-- Estado: `pending`
+- Estado: `completed`
+- Tipo: `epic de referencia; no ejecutar directamente`
 - Dependencias: Ninguna
+
+## Descomposición ejecutable
+
+Esta tarea conserva el objetivo, decisiones y criterios globales. La implementación se realiza exclusivamente mediante:
+
+1. `TASK-001A-editor-accordion-primitive.md`: primitive accesible y feature-local.
+2. `TASK-001B-editor-information-hierarchy.md`: jerarquía Contenido/Diseño/Personalización/Avanzado.
+3. `TASK-001C-width-sort-controls.md`: ancho compuesto y orden sin slider.
+4. `TASK-001D-template-controls.md`: selectores diferenciados de templates.
+5. `TASK-001E-block-type-icon-pickers.md`: pickers de tipo e icono.
+6. `TASK-001F-editor-integration-validation.md`: integración, regresiones y validación global.
+
+TASK-001A, TASK-001C, TASK-001D y TASK-001E son técnicamente independientes y deben ejecutarse una por vez para evitar conflictos de edición sobre `UserCardsEditorPanel.tsx`. TASK-001B depende de TASK-001A. TASK-001F depende de todas las anteriores.
+
+No cargar todos los archivos listados en esta épica para ejecutar una subtarea: seguir únicamente el contexto y las lecturas parciales indicadas en el archivo asignado.
 
 ## Objetivo y comportamiento
 
@@ -44,13 +60,13 @@
 
 ## Criterios de aceptación
 
-- [ ] Card y block editors muestran las cuatro áreas con divulgación progresiva y estado accesible mediante `aria-expanded`.
-- [ ] Los nuevos selectores reflejan correctamente valores existentes y solo actualizan el draft tras una selección explícita.
-- [ ] Width conserva valores 0–100 y sincroniza slider/campo sin duplicar el control verticalmente.
-- [ ] Sort order conserva enteros no negativos y ya no tiene slider.
-- [ ] Guardar, cancelar, preview en vivo y apertura/cierre conservan el comportamiento actual.
-- [ ] Toda UI nueva tiene textos EN/ES, labels accesibles, foco visible y operación por teclado.
-- [ ] No se modifican contratos, opciones persistidas ni código fuera del alcance.
+- [x] Card y block editors muestran las cuatro áreas con divulgación progresiva y estado accesible mediante `aria-expanded`.
+- [x] Los nuevos selectores reflejan correctamente valores existentes y solo actualizan el draft tras una selección explícita.
+- [x] Width conserva valores 0–100 y sincroniza slider/campo sin duplicar el control verticalmente.
+- [x] Sort order conserva enteros no negativos y ya no tiene slider.
+- [x] Guardar, cancelar, preview en vivo y apertura/cierre conservan el comportamiento actual.
+- [x] Toda UI nueva tiene textos EN/ES, labels accesibles, foco visible y operación por teclado.
+- [x] No se modifican contratos, opciones persistidas ni código fuera del alcance.
 
 ## Validación requerida
 
@@ -60,13 +76,13 @@
 
 ## Reporte de implementación (completar al ejecutar)
 
-- Archivos modificados y resumen:
-- Validaciones exitosas:
-- Validaciones fallidas y origen (preexistente/introducido/desconocido):
-- Validaciones no ejecutadas y motivo:
-- Revisión del diff:
-- Desviaciones, bloqueos y riesgos pendientes:
-- Revisión manual pendiente:
+- Archivos modificados y resumen: `UserCardsEditorPanel.tsx` reorganiza los campos; `EditorSection.tsx` aporta divulgación accesible; `StructuralControls.tsx` contiene controles estructurales; `translations.ts` añade UI EN/ES. Los reportes TASK-001A…F quedaron actualizados.
+- Validaciones exitosas: ESLint dirigido, bundle Vite, diff check, consola y revisión visual/funcional con datos mock en desktop, 390 px y emulación mínima.
+- Validaciones fallidas y origen (preexistente/introducido/desconocido): build y lint global fallan por tres `currentUserId` sin uso en features no modificadas.
+- Validaciones no ejecutadas y motivo: ninguna requerida pendiente.
+- Revisión del diff: no hay cambios en contratos, APIs, hooks, templates disponibles, tokens persistidos ni render público/privado.
+- Desviaciones, bloqueos y riesgos pendientes: el browser integrado funcionó en modo degradado; no impidió las verificaciones. Persisten tres fallos globales ajenos a TASK-001 documentados arriba.
+- Revisión manual pendiente: ninguna; el usuario solicitó completar la validación para continuar con TASK-002.
 
 Actualizar los checkboxes solo tras verificar cada criterio. Usar `blocked` si un impedimento evita avanzar; `ready-for-review` si la implementación espera verificaciones; `completed` únicamente cuando todos los criterios y validaciones requeridas estén verificados. Mantener la tarea en `tasks/pending/` hasta completarla y entonces moverla a `tasks/completed/`.
 

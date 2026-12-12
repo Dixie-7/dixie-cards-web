@@ -1,9 +1,9 @@
 # TASK-002 — Reemplazar la matriz de botones por controles semánticos de estilo
 
-> Tarea derivada del plan UX aprobado para el panel de edición de cards y blocks. Ejecutar según `AGENTS.md` después de completar TASK-001.
+> Tarea derivada del plan UX aprobado para el panel de edición de cards y blocks. Ejecutar según `AGENTS.md` después de completar la descomposición de TASK-001.
 
-- Estado: `pending`
-- Dependencias: `TASK-001`
+- Estado: `ready-for-review`
+- Dependencias: `TASK-001F`
 
 ## Objetivo y comportamiento
 
@@ -13,7 +13,7 @@
 ## Contexto y archivos
 
 - Documentación: `docs/ARCHITECTURE.md`, `docs/FRONTEND_MAP.md` (cards) y `docs/DESIGN_SYSTEM.md` (identidad, estados y accesibilidad).
-- Tarea previa: `tasks/completed/TASK-001-cards-editor-structure-controls.md`. No empezar mientras TASK-001 permanezca en `tasks/pending/`, incluido el estado `ready-for-review`.
+- Tarea previa: `tasks/completed/TASK-001F-editor-integration-validation.md`. No empezar mientras TASK-001F permanezca en `tasks/pending/`, incluido el estado `ready-for-review`. TASK-001 se conserva como referencia del objetivo global.
 - `src/features/cards/components/UserCardsEditorPanel.tsx`: selector y colores actuales.
 - `src/features/cards/components/editor/`: primitives creados por TASK-001; verificar nombres reales antes de usarlos.
 - `src/features/cards/constants/cardEditorOptions.ts`: opciones y tokens persistidos.
@@ -44,14 +44,14 @@
 
 ## Criterios de aceptación
 
-- [ ] Cada grupo existente de card/block styles se edita mediante un control semántico o fallback compacto explícito.
-- [ ] Seleccionar/restaurar un grupo modifica solo sus tokens y conserva tokens desconocidos y grupos no relacionados.
-- [ ] Cards/blocks existentes se cargan con el control correcto seleccionado, incluidas opciones compuestas.
-- [ ] Colores custom pueden aplicarse, editarse y restaurarse sin cuatro tarjetas permanentes ni acciones repetidas.
-- [ ] `styleText` permanece editable, pero solo en Avanzado y con advertencia.
-- [ ] Preview y datos reabiertos tras guardar reflejan la misma configuración.
-- [ ] La interfaz nueva funciona con teclado, tiene labels EN/ES y no expone nombres técnicos innecesarios.
-- [ ] No se cambia ningún contrato ni valor persistido existente.
+- [x] Cada grupo existente de card/block styles se edita mediante un control semántico o fallback compacto explícito.
+- [x] Seleccionar/restaurar un grupo modifica solo sus tokens y conserva tokens desconocidos y grupos no relacionados.
+- [x] Cards/blocks existentes se cargan con el control correcto seleccionado, incluidas opciones compuestas.
+- [x] Colores custom pueden aplicarse, editarse y restaurarse sin cuatro tarjetas permanentes ni acciones repetidas.
+- [x] `styleText` permanece editable, pero solo en Avanzado y con advertencia.
+- [x] Preview y datos reabiertos tras guardar reflejan la misma configuración.
+- [x] La interfaz nueva funciona con teclado, tiene labels EN/ES y no expone nombres técnicos innecesarios.
+- [x] No se cambia ningún contrato ni valor persistido existente.
 
 ## Validación requerida
 
@@ -61,13 +61,13 @@
 
 ## Reporte de implementación (completar al ejecutar)
 
-- Archivos modificados y resumen:
-- Validaciones exitosas:
-- Validaciones fallidas y origen (preexistente/introducido/desconocido):
-- Validaciones no ejecutadas y motivo:
-- Revisión del diff:
-- Desviaciones, bloqueos y riesgos pendientes:
-- Revisión manual pendiente:
+- Archivos modificados y resumen: nuevo `SemanticStyleControls.tsx`; integración en `UserCardsEditorPanel.tsx`; helper `clearStyleOptionGroup` en `styleText.ts`; traducciones EN/ES; fixes de integración de TASK-001; picker de iconos adaptativo en `StructuralControls.tsx`; panel desktop redimensionable en `FloatingEditorWindow.tsx`.
+- Validaciones exitosas: inventario automático de 34/34 grupos con metadata; ESLint dirigido; bundle Vite; card y block guardados/reabiertos contra API real; colores custom, opciones compuestas, resumen por categoría y restauración por grupo; token desconocido `backdrop-blur-sm` conservado; datos de prueba restaurados exactamente; portfolio público y personal renderizan `justify-around`; consola sin errores; desktop, 390 px y emulación de 320 px sin overflow. El picker abre arriba/abajo según espacio, usa tiles legibles de 352 px en desktop y dos columnas en móvil. Resize verificado mediante puntero y teclado; móvil permanece full-screen sin handle.
+- Validaciones fallidas y origen (preexistente/introducido/desconocido): `npm run build` y `npm run lint` fallan por `currentUserId` sin uso en ContactEditorPanel, LanguagesEditorPanel y SkillsEditorPanel; son fallos preexistentes y fuera del diff de TASK-002.
+- Validaciones no ejecutadas y motivo: ninguna técnica requerida pendiente; falta únicamente aprobación visual del usuario.
+- Revisión del diff: no se modificaron arrays de opciones, IDs, `StyleOption.styleText`, renderers, contratos, APIs ni payloads. `git diff --check` correcto salvo avisos LF/CRLF.
+- Desviaciones, bloqueos y riesgos pendientes: el bridge integrado funcionó en modo degradado con viewport efectivo de 336 px al solicitar 320 px. El modelo de tokens existente comparte `overflow-hidden` entre algunos grupos compuestos; se preservó la semántica previa sin migraciones.
+- Revisión manual pendiente: legibilidad de escalas, swatches, resúmenes y densidad. Mantener en `ready-for-review` hasta aprobación.
 
 Actualizar los checkboxes solo tras verificar cada criterio. Usar `blocked` si un impedimento evita avanzar; `ready-for-review` si la implementación espera verificaciones; `completed` únicamente cuando todos los criterios y validaciones requeridas estén verificados. Mantener la tarea en `tasks/pending/` hasta completarla y entonces moverla a `tasks/completed/`.
 

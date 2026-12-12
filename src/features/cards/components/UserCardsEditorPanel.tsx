@@ -1,9 +1,5 @@
 import {
   AdjustmentsHorizontalIcon,
-  ArrowDownIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpIcon,
   ArrowsPointingInIcon,
   ArrowsPointingOutIcon,
   ArrowsRightLeftIcon,
@@ -14,7 +10,6 @@ import {
   PlusIcon,
   Squares2X2Icon,
   SwatchIcon,
-  ViewfinderCircleIcon,
 } from '@heroicons/react/24/outline';
 import {
   useMemo,
@@ -26,15 +21,11 @@ import {
   type SVGProps,
 } from 'react';
 import {
-  blockIconOptions,
   blockImageFitOptions,
   blockImagePositionOptions,
   blockStyleOptions,
-  blockTemplateOptions,
   cardStyleOptions,
-  cardTemplateOptions,
 } from '@/features/cards/constants/cardEditorOptions';
-import type { StyleOption, TemplateOption } from '@/features/cards/constants/cardEditorOptions';
 import type {
   UserCardBlockDto,
   UserCardBlockPayload,
@@ -43,14 +34,10 @@ import type {
   UserCardPayload,
 } from '@/features/cards/types/userCard.types';
 import {
-  getHexColorFromStyleText,
   getHorizontalPlacementClassFromStyleText,
-  type HexColorTarget,
-  isValidHexColor,
   normalizeStyleText,
+  replaceStyleOption,
   styleTextIncludes,
-  toggleStyleOption,
-  upsertHexColorStyle,
 } from '@/features/cards/services/styleText';
 import FloatingEditorWindow from './FloatingEditorWindow';
 import UserCard from './UserCard';
@@ -60,6 +47,16 @@ import type { StatusToastKind } from '@/shared/components/StatusToast';
 import LoadingState from '@/shared/components/LoadingState';
 import { useLanguage } from '@/shared/i18n/useLanguage';
 import type { TranslationKey } from '@/shared/i18n/translations';
+import EditorSection from './editor/EditorSection';
+import SemanticStyleControls from './editor/SemanticStyleControls';
+import {
+  BlockTemplateControl,
+  BlockTypeControl,
+  CardTemplateControl,
+  IconControl,
+  SortOrderControl,
+  WidthControl,
+} from './editor/StructuralControls';
 
 interface UserCardsEditorPanelProps {
   cards: UserCardDto[];
@@ -99,21 +96,6 @@ type BlockEditor =
   | { mode: 'edit'; cardId: number; blockId: number };
 type EditorSectionIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
-const blockTypeOptions = [
-  { value: 'text', labelKey: 'blockTypeText' },
-  { value: 'image', labelKey: 'blockTypeImage' },
-  { value: 'imageText', labelKey: 'blockTypeImageText' },
-  { value: 'quote', labelKey: 'blockTypeQuote' },
-  { value: 'list', labelKey: 'blockTypeList' },
-  { value: 'media', labelKey: 'blockTypeMedia' },
-  { value: 'highlight', labelKey: 'blockTypeHighlight' },
-  { value: 'video', labelKey: 'blockTypeVideo' },
-  { value: 'file', labelKey: 'blockTypeFile' },
-] satisfies ReadonlyArray<{
-  value: UserCardBlockType;
-  labelKey: TranslationKey;
-}>;
-
 const imageFitControlMeta: Record<
   string,
   { labelKey: TranslationKey; icon: EditorSectionIcon }
@@ -134,116 +116,6 @@ const imageFitControlMeta: Record<
     labelKey: 'imageFitStretch',
     icon: ArrowsRightLeftIcon,
   },
-};
-
-const imagePositionControlMeta: Record<
-  string,
-  { labelKey: TranslationKey; icon: EditorSectionIcon }
-> = {
-  'block-image-position-center': {
-    labelKey: 'imagePositionCenter',
-    icon: ViewfinderCircleIcon,
-  },
-  'block-image-position-top': {
-    labelKey: 'imagePositionTop',
-    icon: ArrowUpIcon,
-  },
-  'block-image-position-bottom': {
-    labelKey: 'imagePositionBottom',
-    icon: ArrowDownIcon,
-  },
-  'block-image-position-left': {
-    labelKey: 'imagePositionLeft',
-    icon: ArrowLeftIcon,
-  },
-  'block-image-position-right': {
-    labelKey: 'imagePositionRight',
-    icon: ArrowRightIcon,
-  },
-};
-
-const styleOptionGroupLabels: Record<string, string> = {
-  accent: 'Acento',
-  blockDistribution: 'Distribucion de blocks',
-  blockSpacing: 'Espacio vertical entre blocks',
-  blockSpacingX: 'Espacio horizontal entre blocks',
-  contentAlign: 'Alineacion de contenido',
-  contentPaddingX: 'Padding horizontal del contenido',
-  contentPaddingY: 'Padding vertical del contenido',
-  contentSize: 'Tamano del contenido',
-  contentSpacing: 'Margen del contenido',
-  contentWeight: 'Grosor del contenido',
-  descriptionPaddingX: 'Padding horizontal de descripcion',
-  descriptionPaddingY: 'Padding vertical de descripcion',
-  descriptionSpacing: 'Margen de descripcion',
-  headerSpacing: 'Margen del header',
-  height: 'Altura',
-  horizontalPosition: 'Posicion horizontal',
-  margin: 'Margen general',
-  marginBottom: 'Margen inferior',
-  marginTop: 'Margen superior',
-  opacity: 'Opacidad',
-  overflow: 'Overflow',
-  radius: 'Radio y forma',
-  shadow: 'Sombra',
-  spacingX: 'Padding horizontal',
-  spacingY: 'Padding vertical',
-  surface: 'Fondo',
-  textAlign: 'Alineacion de texto',
-  titleAlign: 'Alineacion del titulo',
-  titlePaddingX: 'Padding horizontal del titulo',
-  titlePaddingY: 'Padding vertical del titulo',
-  titleSize: 'Tamano del titulo',
-  titleSpacing: 'Margen del titulo',
-  titleWeight: 'Grosor del titulo',
-  verticalPosition: 'Posicion vertical',
-};
-
-const styleOptionCategoryLabels: Record<string, string> = {
-  typography: 'Texto',
-  layout: 'Layout',
-  spacing: 'Espaciado',
-  appearance: 'Fondo, borde y color',
-  sizing: 'Tamano y forma',
-  behavior: 'Comportamiento',
-  advanced: 'Otros estilos',
-};
-
-const styleOptionGroupCategories: Record<string, string> = {
-  accent: 'appearance',
-  blockDistribution: 'layout',
-  blockSpacing: 'spacing',
-  blockSpacingX: 'spacing',
-  contentAlign: 'layout',
-  contentPaddingX: 'spacing',
-  contentPaddingY: 'spacing',
-  contentSize: 'typography',
-  contentSpacing: 'spacing',
-  contentWeight: 'typography',
-  descriptionPaddingX: 'spacing',
-  descriptionPaddingY: 'spacing',
-  descriptionSpacing: 'spacing',
-  headerSpacing: 'spacing',
-  height: 'sizing',
-  horizontalPosition: 'layout',
-  margin: 'spacing',
-  marginBottom: 'spacing',
-  marginTop: 'spacing',
-  opacity: 'appearance',
-  overflow: 'behavior',
-  radius: 'sizing',
-  shadow: 'appearance',
-  spacingX: 'spacing',
-  spacingY: 'spacing',
-  surface: 'appearance',
-  textAlign: 'typography',
-  titleAlign: 'typography',
-  titlePaddingX: 'spacing',
-  titlePaddingY: 'spacing',
-  titleSize: 'typography',
-  titleSpacing: 'spacing',
-  titleWeight: 'typography',
-  verticalPosition: 'layout',
 };
 
 const fieldClass =
@@ -385,268 +257,22 @@ function createPreviewBlock(
   };
 }
 
-function TemplateSelect({
-  id,
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  options: TemplateOption[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label>
-      <span className={labelClass}>{label}</span>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={fieldClass}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
+type ImageAxisPosition = 0 | 1 | 2;
 
-function IconSelect({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { language, t } = useLanguage();
-
-  return (
-    <label>
-      <span className={labelClass}>{t('editorIcon')}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={fieldClass}
-      >
-        {blockIconOptions.map((option) => (
-          <option key={option.value || 'auto'} value={option.value}>
-            {language === 'en'
-              ? option.value === ''
-                ? 'Automatic by type'
-                : option.value === 'none'
-                  ? 'No icon'
-                  : option.value.charAt(0).toUpperCase() + option.value.slice(1)
-              : option.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function WidthControl({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  const safeValue = getSafeWidth(value);
-
-  return (
-    <label>
-      <span className={labelClass}>{label}</span>
-      <div className="grid gap-2">
-        <input
-          type="number"
-          min={0}
-          max={100}
-          value={safeValue}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className={fieldClass}
-        />
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={safeValue}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="w-full accent-cyan-700"
-        />
-      </div>
-    </label>
-  );
-}
-
-function SortOrderControl({
-  value,
-  max,
-  onChange,
-}: {
-  value: number;
-  max: number;
-  onChange: (value: number) => void;
-}) {
-  const { t } = useLanguage();
-  const safeValue = getSafeSortOrder(value);
-  const safeMax = Math.max(10, getSafeSortOrder(max), safeValue);
-
-  return (
-    <label>
-      <span className={labelClass}>{t('editorSortOrder')}</span>
-      <div className="grid gap-2">
-        <input
-          type="number"
-          min={0}
-          max={safeMax}
-          value={safeValue}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className={fieldClass}
-        />
-        <input
-          type="range"
-          min={0}
-          max={safeMax}
-          value={safeValue}
-          onChange={(event) => onChange(Number(event.target.value))}
-          className="w-full accent-cyan-700"
-        />
-      </div>
-    </label>
-  );
-}
-
-const hexColorControls: Array<{
-  target: HexColorTarget;
-  label: string;
-  fallback: string;
-}> = [
-  { target: 'bg', label: 'Background', fallback: '#0f172a' },
-  { target: 'text', label: 'Text', fallback: '#f8fafc' },
-  { target: 'border', label: 'Border', fallback: '#06b6d4' },
-  { target: 'ring', label: 'Ring', fallback: '#22c55e' },
-];
-
-function HexColorControls({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { language, t } = useLanguage();
-  const spanishColorLabels: Record<HexColorTarget, string> = {
-    bg: 'Fondo',
-    text: 'Texto',
-    border: 'Borde',
-    ring: 'Contorno',
-  };
-
-  return (
-    <div className="grid gap-3 md:grid-cols-2">
-      {hexColorControls.map((control) => {
-        const selectedColor = getHexColorFromStyleText(value, control.target);
-        const pickerValue = isValidHexColor(selectedColor)
-          ? selectedColor
-          : control.fallback;
-
-        return (
-          <div
-            key={control.target}
-            className="rounded-lg border border-zinc-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950"
-          >
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                {language === 'es' ? spanishColorLabels[control.target] : control.label}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  onChange(upsertHexColorStyle(value, control.target, ''))
-                }
-                className="text-xs font-semibold text-zinc-500 transition hover:text-cyan-700 dark:text-zinc-400 dark:hover:text-cyan-200"
-              >
-                {t('editorClear')}
-              </button>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={pickerValue}
-                onChange={(event) =>
-                  onChange(
-                    upsertHexColorStyle(
-                      value,
-                      control.target,
-                      event.target.value,
-                    ),
-                  )
-                }
-                className="h-10 w-12 cursor-pointer rounded-lg border border-zinc-200 bg-transparent p-1 dark:border-zinc-800"
-                aria-label={`${control.label} color`}
-              />
-              <input
-                value={selectedColor}
-                placeholder={control.fallback}
-                onChange={(event) => {
-                  const nextColor = event.target.value.trim();
-
-                  if (nextColor === '' || isValidHexColor(nextColor)) {
-                    onChange(
-                      upsertHexColorStyle(value, control.target, nextColor),
-                    );
-                  }
-                }}
-                className={fieldClass}
-              />
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function EditorSection({
-  title,
-  description,
-  icon: Icon,
-  children,
-}: {
-  title: string;
-  description?: string;
-  icon: EditorSectionIcon;
-  children: ReactNode;
-}) {
-  return (
-    <section className="rounded-lg border border-zinc-200 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-900/40">
-      <div className="mb-4 flex items-start gap-3">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-cyan-100 bg-cyan-50 text-cyan-700 dark:border-cyan-400/20 dark:bg-cyan-400/10 dark:text-cyan-200">
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div>
-          <h3 className="text-sm font-semibold text-zinc-950 dark:text-white">
-            {title}
-          </h3>
-          {description && (
-            <p className="mt-0.5 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
-              {description}
-            </p>
-          )}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
+const imagePositionCoordinates: Record<
+  string,
+  { x: ImageAxisPosition; y: ImageAxisPosition }
+> = {
+  'block-image-position-top-left': { x: 0, y: 0 },
+  'block-image-position-top': { x: 1, y: 0 },
+  'block-image-position-top-right': { x: 2, y: 0 },
+  'block-image-position-left': { x: 0, y: 1 },
+  'block-image-position-center': { x: 1, y: 1 },
+  'block-image-position-right': { x: 2, y: 1 },
+  'block-image-position-bottom-left': { x: 0, y: 2 },
+  'block-image-position-bottom': { x: 1, y: 2 },
+  'block-image-position-bottom-right': { x: 2, y: 2 },
+};
 
 function ImageDisplayControls({
   value,
@@ -669,10 +295,31 @@ function ImageDisplayControls({
     blockImagePositionOptions.find((option) =>
       styleTextIncludes(value, option),
     )?.id ?? blockImagePositionOptions[0]?.id;
-  const showPositionControls =
-    selectedFitId !== 'block-image-fit-original' &&
-    selectedFitId !== 'block-image-fit-stretch';
+  const selectedCoordinates = imagePositionCoordinates[
+    selectedPositionId ?? 'block-image-position-center'
+  ] ?? { x: 1 as ImageAxisPosition, y: 1 as ImageAxisPosition };
+  const showPositionControls = selectedFitId === 'block-image-fit-cover';
   const showStretchWarning = selectedFitId === 'block-image-fit-stretch';
+  const updatePosition = (
+    axis: 'x' | 'y',
+    nextValue: ImageAxisPosition,
+  ) => {
+    const coordinates = {
+      ...selectedCoordinates,
+      [axis]: nextValue,
+    };
+    const option = blockImagePositionOptions.find((candidate) => {
+      const candidateCoordinates = imagePositionCoordinates[candidate.id];
+      return (
+        candidateCoordinates?.x === coordinates.x &&
+        candidateCoordinates.y === coordinates.y
+      );
+    });
+
+    if (option) {
+      onChange(replaceStyleOption(value, option, blockImagePositionOptions));
+    }
+  };
   const optionClass = (selected: boolean) =>
     `flex min-h-12 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
       selected
@@ -702,7 +349,7 @@ function ImageDisplayControls({
                 title={label}
                 onClick={() =>
                   onChange(
-                    toggleStyleOption(value, option, blockImageFitOptions),
+                    replaceStyleOption(value, option, blockImageFitOptions),
                   )
                 }
               >
@@ -724,167 +371,71 @@ function ImageDisplayControls({
           <legend className="mb-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
             {t('imagePositionLabel')}
           </legend>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {blockImagePositionOptions.map((option) => {
-              const meta = imagePositionControlMeta[option.id];
-              const Icon = meta?.icon ?? ViewfinderCircleIcon;
-              const label = meta ? t(meta.labelKey) : option.label;
-              const selected = option.id === selectedPositionId;
-
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={optionClass(selected)}
-                  aria-pressed={selected}
-                  title={label}
-                  onClick={() =>
-                    onChange(
-                      toggleStyleOption(
-                        value,
-                        option,
-                        blockImagePositionOptions,
-                      ),
-                    )
-                  }
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+          <p className="mb-3 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+            {t('imagePositionAxesDescription')}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label>
+              <span className={labelClass}>{t('imagePositionXAxis')}</span>
+              <input
+                type="range"
+                min={0}
+                max={2}
+                step={1}
+                value={selectedCoordinates.x}
+                onChange={(event) =>
+                  updatePosition(
+                    'x',
+                    Number(event.target.value) as ImageAxisPosition,
+                  )
+                }
+                aria-valuetext={
+                  [
+                    t('imagePositionLeft'),
+                    t('imagePositionCenter'),
+                    t('imagePositionRight'),
+                  ][selectedCoordinates.x]
+                }
+                className="w-full accent-cyan-700"
+              />
+              <span className="mt-1 grid grid-cols-3 text-[0.65rem] text-zinc-500 dark:text-zinc-400">
+                <span>{t('imagePositionLeft')}</span>
+                <span className="text-center">{t('imagePositionCenter')}</span>
+                <span className="text-right">{t('imagePositionRight')}</span>
+              </span>
+            </label>
+            <label>
+              <span className={labelClass}>{t('imagePositionYAxis')}</span>
+              <input
+                type="range"
+                min={0}
+                max={2}
+                step={1}
+                value={selectedCoordinates.y}
+                onChange={(event) =>
+                  updatePosition(
+                    'y',
+                    Number(event.target.value) as ImageAxisPosition,
+                  )
+                }
+                aria-valuetext={
+                  [
+                    t('imagePositionTop'),
+                    t('imagePositionCenter'),
+                    t('imagePositionBottom'),
+                  ][selectedCoordinates.y]
+                }
+                className="w-full accent-cyan-700"
+              />
+              <span className="mt-1 grid grid-cols-3 text-[0.65rem] text-zinc-500 dark:text-zinc-400">
+                <span>{t('imagePositionTop')}</span>
+                <span className="text-center">{t('imagePositionCenter')}</span>
+                <span className="text-right">{t('imagePositionBottom')}</span>
+              </span>
+            </label>
           </div>
         </fieldset>
       )}
-    </div>
-  );
-}
-
-function formatTechnicalLabel(value: string) {
-  const label = value
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replace(/[-_]+/g, ' ')
-    .trim();
-
-  return label.charAt(0).toUpperCase() + label.slice(1);
-}
-
-function StyleOptionSelector({
-  options,
-  value,
-  onChange,
-}: {
-  options: StyleOption[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const { language, t } = useLanguage();
-  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>(
-    {},
-  );
-  const categorizedOptions = useMemo(() => {
-    const categories: Record<string, Record<string, StyleOption[]>> = {};
-
-    options.forEach((option) => {
-      const category = styleOptionGroupCategories[option.group] ?? 'advanced';
-
-      categories[category] ??= {};
-      categories[category][option.group] = [
-        ...(categories[category][option.group] ?? []),
-        option,
-      ];
-    });
-
-    return Object.entries(categories).map(([category, groups]) => ({
-      category,
-      groups: Object.entries(groups),
-    }));
-  }, [options]);
-
-  return (
-    <div className="space-y-3">
-      {categorizedOptions.map(({ category, groups }) => {
-        const selectedCount = groups
-          .flatMap(([, groupOptions]) => groupOptions)
-          .filter((option) => styleTextIncludes(value, option)).length;
-        const isOpen = openCategories[category] ?? selectedCount > 0;
-
-        return (
-          <div
-            key={category}
-            className="rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
-          >
-            <button
-              type="button"
-              className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm font-semibold text-zinc-800 transition hover:text-cyan-700 dark:text-zinc-100 dark:hover:text-cyan-200"
-              onClick={() =>
-                setOpenCategories((currentOpenCategories) => ({
-                  ...currentOpenCategories,
-                  [category]: !isOpen,
-                }))
-              }
-              aria-expanded={isOpen}
-            >
-              <span>
-                {language === 'en'
-                  ? formatTechnicalLabel(category)
-                  : styleOptionCategoryLabels[category] ?? category}
-              </span>
-              <span className="flex items-center gap-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-                {selectedCount > 0
-                  ? t('editorSelected', { count: selectedCount })
-                  : t('editorCollapsed')}
-                <span
-                  className={`text-base leading-none transition ${
-                    isOpen ? 'rotate-90' : ''
-                  }`}
-                >
-                  &gt;
-                </span>
-              </span>
-            </button>
-            {isOpen && (
-              <div className="space-y-4 border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
-                {groups.map(([group, groupOptions]) => (
-                  <fieldset key={group}>
-                    <legend className="mb-1.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                      {language === 'en'
-                        ? formatTechnicalLabel(group)
-                        : styleOptionGroupLabels[group] ?? group}
-                    </legend>
-                    <div className="flex flex-wrap gap-2">
-                      {groupOptions.map((option) => {
-                        const selected = styleTextIncludes(value, option);
-
-                        return (
-                          <button
-                            key={option.id}
-                            type="button"
-                            onClick={() =>
-                              onChange(
-                                toggleStyleOption(value, option, options),
-                              )
-                            }
-                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                              selected
-                                ? 'border-cyan-500 bg-cyan-50 text-cyan-800 dark:border-cyan-400/50 dark:bg-cyan-400/10 dark:text-cyan-100'
-                                : 'border-zinc-200 bg-white text-zinc-600 hover:border-cyan-300 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300'
-                            }`}
-                          >
-                            {language === 'en'
-                              ? formatTechnicalLabel(option.id.replace(/^(card|block)-/, ''))
-                              : option.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })}
     </div>
   );
 }
@@ -900,7 +451,10 @@ function EditorActions({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 mt-4 grid grid-cols-2 gap-2 border-t border-zinc-200 bg-white/95 px-4 pb-1 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
+    <div
+      data-slot="editor-actions"
+      className="sticky bottom-0 z-10 -mx-4 mt-4 grid grid-cols-2 gap-2 border-t border-zinc-200 bg-white/95 px-4 pb-1 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+    >
       <button
         type="submit"
         disabled={isSaving}
@@ -1260,6 +814,16 @@ export default function UserCardsEditorPanel({
         : blockEditor?.mode === 'edit'
           ? t('blockEdit')
           : '';
+  const floatingEditorKey =
+    cardEditor !== null
+      ? cardEditor.mode === 'create'
+        ? 'card-create'
+        : `card-edit-${cardEditor.cardId}`
+      : blockEditor?.mode === 'create'
+        ? `block-create-${blockEditor.cardId}`
+        : blockEditor?.mode === 'edit'
+          ? `block-edit-${blockEditor.cardId}-${blockEditor.blockId}`
+          : 'cards-editor';
   const floatingEditorDescription =
     cardEditor !== null
       ? t('cardEditorDrag')
@@ -1380,6 +944,7 @@ export default function UserCardsEditorPanel({
 
       {floatingEditorContent && (
         <FloatingEditorWindow
+          key={floatingEditorKey}
           title={floatingEditorTitle}
           description={floatingEditorDescription}
           avoidSelector={floatingEditorAvoidSelector}
@@ -1406,12 +971,14 @@ function CardFields({
   return (
     <div className="space-y-4">
       <EditorSection
-        title={t('cardContent')}
+        id="card-editor-content"
+        collapsible
+        title={t('editorSectionContent')}
         description={t('cardContentDescription')}
-        icon={Squares2X2Icon}
+        icon={DocumentTextIcon}
       >
         <div className="grid gap-4 md:grid-cols-2">
-          <label>
+          <label className="md:col-span-2">
             <span className={labelClass}>{t('editorTitle')}</span>
             <input
               value={draft.title}
@@ -1424,29 +991,6 @@ function CardFields({
               className={fieldClass}
             />
           </label>
-          <TemplateSelect
-            id="card-template"
-            label={t('cardTemplate')}
-            options={cardTemplateOptions}
-            value={draft.template ?? 'default'}
-            onChange={(template) =>
-              onChange((currentDraft) => ({ ...currentDraft, template }))
-            }
-          />
-          <WidthControl
-            label={t('editorWidth')}
-            value={draft.width}
-            onChange={(width) =>
-              onChange((currentDraft) => ({ ...currentDraft, width }))
-            }
-          />
-          <SortOrderControl
-            value={draft.sortOrder}
-            max={sortOrderMax}
-            onChange={(sortOrder) =>
-              onChange((currentDraft) => ({ ...currentDraft, sortOrder }))
-            }
-          />
           <label className="md:col-span-2">
             <span className={labelClass}>{t('editorDescription')}</span>
             <textarea
@@ -1465,32 +1009,74 @@ function CardFields({
       </EditorSection>
 
       <EditorSection
-        title={t('cardStyles')}
-        description={t('cardStylesDescription')}
-        icon={SwatchIcon}
+        id="card-editor-design"
+        collapsible
+        title={t('editorSectionDesign')}
+        description={t('cardDesignDescription')}
+        icon={Squares2X2Icon}
       >
-        <div className="space-y-4">
-          <HexColorControls
-            value={draft.styleText ?? ''}
-            onChange={(styleText) =>
-              onChange((currentDraft) => ({ ...currentDraft, styleText }))
+        <div className="grid gap-4 md:grid-cols-2">
+          <CardTemplateControl
+            value={draft.template || 'default'}
+            onChange={(template) =>
+              onChange((currentDraft) => ({ ...currentDraft, template }))
             }
           />
-          <StyleOptionSelector
-            options={cardStyleOptions}
-            value={draft.styleText ?? ''}
-            onChange={(styleText) =>
-              onChange((currentDraft) => ({ ...currentDraft, styleText }))
+          <WidthControl
+            label={t('editorWidth')}
+            value={draft.width}
+            onChange={(width) =>
+              onChange((currentDraft) => ({ ...currentDraft, width }))
+            }
+          />
+          <SortOrderControl
+            value={draft.sortOrder}
+            max={sortOrderMax}
+            onChange={(sortOrder) =>
+              onChange((currentDraft) => ({ ...currentDraft, sortOrder }))
             }
           />
         </div>
       </EditorSection>
 
       <EditorSection
-        title={t('advancedStyles')}
+        id="card-editor-customization"
+        collapsible
+        defaultOpen={false}
+        title={t('editorSectionCustomization')}
+        description={t('cardStylesDescription')}
+        icon={SwatchIcon}
+        summary={
+          draft.styleText?.trim()
+            ? t('editorSectionConfigured')
+            : t('editorCollapsed')
+        }
+      >
+        <SemanticStyleControls
+          options={cardStyleOptions}
+          value={draft.styleText ?? ''}
+          onChange={(styleText) =>
+            onChange((currentDraft) => ({ ...currentDraft, styleText }))
+          }
+        />
+      </EditorSection>
+
+      <EditorSection
+        id="card-editor-advanced"
+        collapsible
+        defaultOpen={false}
+        title={t('editorSectionAdvanced')}
         description={t('advancedStylesDescription')}
         icon={AdjustmentsHorizontalIcon}
+        summary={
+          draft.styleText?.trim()
+            ? t('editorSectionConfigured')
+            : t('editorCollapsed')
+        }
       >
+        <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+          {t('advancedStylesWarning')}
+        </p>
         <label className="block">
           <span className={labelClass}>styleText</span>
           <textarea
@@ -1528,64 +1114,9 @@ function BlockFields({
   return (
     <div className="space-y-4">
       <EditorSection
-        title={t('blockStructure')}
-        description={t('blockStructureDescription')}
-        icon={Squares2X2Icon}
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <label>
-            <span className={labelClass}>{t('editorType')}</span>
-            <select
-              value={draft.type}
-              onChange={(event) =>
-                onChange((currentDraft) => ({
-                  ...currentDraft,
-                  type: event.target.value as UserCardBlockType,
-                }))
-              }
-              className={fieldClass}
-            >
-              {blockTypeOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {t(option.labelKey)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <TemplateSelect
-            id="block-template"
-            label={t('blockTemplate')}
-            options={blockTemplateOptions}
-            value={draft.template ?? 'default'}
-            onChange={(template) =>
-              onChange((currentDraft) => ({ ...currentDraft, template }))
-            }
-          />
-          <IconSelect
-            value={draft.icon ?? ''}
-            onChange={(icon) =>
-              onChange((currentDraft) => ({ ...currentDraft, icon }))
-            }
-          />
-          <WidthControl
-            label={t('editorWidth')}
-            value={draft.width}
-            onChange={(width) =>
-              onChange((currentDraft) => ({ ...currentDraft, width }))
-            }
-          />
-          <SortOrderControl
-            value={draft.sortOrder}
-            max={sortOrderMax}
-            onChange={(sortOrder) =>
-              onChange((currentDraft) => ({ ...currentDraft, sortOrder }))
-            }
-          />
-        </div>
-      </EditorSection>
-
-      <EditorSection
-        title={t('blockContent')}
+        id="block-editor-content"
+        collapsible
+        title={t('editorSectionContent')}
         description={t('blockContentDescription')}
         icon={DocumentTextIcon}
       >
@@ -1653,48 +1184,108 @@ function BlockFields({
         </div>
       </EditorSection>
 
-      {isImageBlock && (
-        <EditorSection
-          title={t('imageDisplayTitle')}
-          description={t('imageDisplayDescription')}
-          icon={PhotoIcon}
-        >
-          <ImageDisplayControls
-            value={draft.styleText ?? ''}
-            onChange={(styleText) =>
-              onChange((currentDraft) => ({ ...currentDraft, styleText }))
-            }
-          />
-        </EditorSection>
-      )}
-
       <EditorSection
-        title={t('blockStyles')}
-        description={t('blockStylesDescription')}
-        icon={PaintBrushIcon}
+        id="block-editor-design"
+        collapsible
+        title={t('editorSectionDesign')}
+        description={t('blockDesignDescription')}
+        icon={Squares2X2Icon}
       >
-        <div className="space-y-4">
-          <HexColorControls
-            value={draft.styleText ?? ''}
-            onChange={(styleText) =>
-              onChange((currentDraft) => ({ ...currentDraft, styleText }))
+        <div className="grid gap-4 md:grid-cols-2">
+          <BlockTypeControl
+            value={draft.type}
+            onChange={(type) =>
+              onChange((currentDraft) => ({ ...currentDraft, type }))
             }
           />
-          <StyleOptionSelector
-            options={blockStyleOptions}
-            value={draft.styleText ?? ''}
-            onChange={(styleText) =>
-              onChange((currentDraft) => ({ ...currentDraft, styleText }))
+          <BlockTemplateControl
+            value={draft.template ?? 'default'}
+            onChange={(template) =>
+              onChange((currentDraft) => ({ ...currentDraft, template }))
             }
           />
+          <IconControl
+            value={draft.icon ?? ''}
+            onChange={(icon) =>
+              onChange((currentDraft) => ({ ...currentDraft, icon }))
+            }
+          />
+          <WidthControl
+            label={t('editorWidth')}
+            value={draft.width}
+            onChange={(width) =>
+              onChange((currentDraft) => ({ ...currentDraft, width }))
+            }
+          />
+          <SortOrderControl
+            value={draft.sortOrder}
+            max={sortOrderMax}
+            onChange={(sortOrder) =>
+              onChange((currentDraft) => ({ ...currentDraft, sortOrder }))
+            }
+          />
+          {isImageBlock && (
+            <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-3 md:col-span-2 dark:border-zinc-800 dark:bg-zinc-950">
+              <div className="flex items-start gap-2">
+                <PhotoIcon className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+                <div>
+                  <h4 className="text-xs font-semibold text-zinc-900 dark:text-white">
+                    {t('imageDisplayTitle')}
+                  </h4>
+                  <p className="mt-0.5 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                    {t('imageDisplayDescription')}
+                  </p>
+                </div>
+              </div>
+              <ImageDisplayControls
+                value={draft.styleText ?? ''}
+                onChange={(styleText) =>
+                  onChange((currentDraft) => ({ ...currentDraft, styleText }))
+                }
+              />
+            </div>
+          )}
         </div>
       </EditorSection>
 
       <EditorSection
-        title={t('advancedStyles')}
+        id="block-editor-customization"
+        collapsible
+        defaultOpen={false}
+        title={t('editorSectionCustomization')}
+        description={t('blockStylesDescription')}
+        icon={PaintBrushIcon}
+        summary={
+          draft.styleText?.trim()
+            ? t('editorSectionConfigured')
+            : t('editorCollapsed')
+        }
+      >
+        <SemanticStyleControls
+          options={blockStyleOptions}
+          value={draft.styleText ?? ''}
+          onChange={(styleText) =>
+            onChange((currentDraft) => ({ ...currentDraft, styleText }))
+          }
+        />
+      </EditorSection>
+
+      <EditorSection
+        id="block-editor-advanced"
+        collapsible
+        defaultOpen={false}
+        title={t('editorSectionAdvanced')}
         description={t('advancedStylesDescription')}
         icon={AdjustmentsHorizontalIcon}
+        summary={
+          draft.styleText?.trim()
+            ? t('editorSectionConfigured')
+            : t('editorCollapsed')
+        }
       >
+        <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">
+          {t('advancedStylesWarning')}
+        </p>
         <label className="block">
           <span className={labelClass}>styleText</span>
           <textarea

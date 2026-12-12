@@ -1,4 +1,8 @@
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import {
+  EyeIcon,
+  EyeSlashIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
 import {
   useEffect,
   useRef,
@@ -30,7 +34,8 @@ interface DragState {
 const viewportPadding = 16;
 const compactViewportPadding = 8;
 const defaultWidth = 460;
-const compactViewportQuery = '(max-width: 767px)';
+const hiddenWidth = 120;
+const compactViewportQuery = '(max-width: 639px)';
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -127,8 +132,11 @@ export default function FloatingEditorWindow({
 }: FloatingEditorWindowProps) {
   const { t } = useLanguage();
   const panelRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const visibleSizeRef = useRef({ width: defaultWidth, height: 720 });
   const [position, setPosition] = useState<Position | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
+  const [isContentHidden, setIsContentHidden] = useState(false);
   const [isCompactViewport, setIsCompactViewport] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -139,6 +147,7 @@ export default function FloatingEditorWindow({
     const mediaQuery = window.matchMedia(compactViewportQuery);
     const handleChange = (event: MediaQueryListEvent) => {
       setIsCompactViewport(event.matches);
+      setIsContentHidden(false);
       setDragState(null);
       setPosition(null);
     };
@@ -155,8 +164,19 @@ export default function FloatingEditorWindow({
       return;
     }
 
+    const panelRect = panel.getBoundingClientRect();
+    visibleSizeRef.current = {
+      width: panelRect.width,
+      height: panelRect.height,
+    };
     setPosition(getDefaultPosition(panel, avoidSelector));
   }, [avoidSelector, isCompactViewport, title]);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.inert = isContentHidden;
+    }
+  }, [isContentHidden]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -168,10 +188,21 @@ export default function FloatingEditorWindow({
       }
 
       const panelRect = panel.getBoundingClientRect();
+      const panelSize = isContentHidden
+        ? visibleSizeRef.current
+        : { width: panelRect.width, height: panelRect.height };
+
+      if (!isContentHidden) {
+        visibleSizeRef.current = panelSize;
+      }
 
       setPosition((currentPosition) =>
         currentPosition
-          ? getClampedPosition(currentPosition, panelRect.width, panelRect.height)
+          ? getClampedPosition(
+              currentPosition,
+              panelSize.width,
+              panelSize.height,
+            )
           : getDefaultPosition(panel, avoidSelector),
       );
     };
@@ -179,7 +210,7 @@ export default function FloatingEditorWindow({
     window.addEventListener('resize', handleResize);
 
     return () => window.removeEventListener('resize', handleResize);
-  }, [avoidSelector]);
+  }, [avoidSelector, isContentHidden]);
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (isCompactViewport || event.button !== 0 || !panelRef.current) {
@@ -222,26 +253,65 @@ export default function FloatingEditorWindow({
     setDragState(null);
   };
 
+  const handleToggleContent = () => {
+    const panelRect = panelRef.current?.getBoundingClientRect();
+
+    if (!isContentHidden && panelRect) {
+      visibleSizeRef.current = {
+        width: panelRect.width,
+        height: panelRect.height,
+      };
+    } else if (isContentHidden && !isCompactViewport) {
+      setPosition((currentPosition) =>
+        currentPosition
+          ? getClampedPosition(
+              currentPosition,
+              visibleSizeRef.current.width,
+              visibleSizeRef.current.height,
+            )
+          : currentPosition,
+      );
+    }
+
+    setIsContentHidden((currentValue) => !currentValue);
+  };
+
   const editor = (
     <aside
       ref={panelRef}
       data-slot="floating-editor"
-      className="fixed z-50 flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-2xl shadow-zinc-950/20 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/40"
+      className={`fixed z-50 flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-2xl shadow-zinc-950/20 transition-[opacity,transform,width] duration-200 motion-reduce:transition-none dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/40 ${
+        isContentHidden ? 'translate-y-1' : 'translate-y-0'
+      }`}
       style={
         isCompactViewport
-          ? {
+          ? isContentHidden
+            ? {
+                right: compactViewportPadding,
+                top: compactViewportPadding,
+                width: hiddenWidth,
+                maxWidth: `calc(100vw - ${compactViewportPadding * 2}px)`,
+              }
+            : {
               inset: compactViewportPadding,
               width: 'auto',
               maxWidth: 'none',
               maxHeight: 'none',
             }
-          : {
-              left: position?.x ?? viewportPadding,
-              top: position?.y ?? 96,
-              width: `calc(100vw - ${viewportPadding * 2}px)`,
-              maxWidth: '29rem',
-              maxHeight: `calc(100vh - ${viewportPadding * 2}px)`,
-            }
+          : isContentHidden
+            ? {
+                right: viewportPadding,
+                top: position?.y ?? 96,
+                width: hiddenWidth,
+                maxWidth: `calc(100vw - ${viewportPadding * 2}px)`,
+              }
+            : {
+                left: position?.x ?? viewportPadding,
+                top: position?.y ?? 96,
+                width: defaultWidth,
+                maxWidth: `calc(100vw - ${viewportPadding * 2}px)`,
+                maxHeight: `calc(100vh - ${viewportPadding * 2}px)`,
+              }
       }
       aria-label={title}
     >
@@ -256,7 +326,7 @@ export default function FloatingEditorWindow({
         onPointerUp={isCompactViewport ? undefined : handlePointerUp}
         onPointerCancel={isCompactViewport ? undefined : handlePointerUp}
       >
-        <div>
+        <div className={isContentHidden ? 'sr-only' : undefined}>
           <p className="text-sm font-semibold text-zinc-950 dark:text-white">
             {title}
           </p>
@@ -266,19 +336,45 @@ export default function FloatingEditorWindow({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={onClose}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition hover:border-cyan-300 dark:border-zinc-800 dark:text-zinc-300"
-          aria-label={t('editorClose')}
-          title={t('actionClose')}
-        >
-          <XMarkIcon className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={handleToggleContent}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition hover:border-cyan-300 hover:text-cyan-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:border-zinc-800 dark:text-zinc-300 dark:hover:text-cyan-300"
+            aria-label={isContentHidden ? t('editorShow') : t('editorHide')}
+            aria-expanded={!isContentHidden}
+            title={isContentHidden ? t('editorShow') : t('editorHide')}
+          >
+            {isContentHidden ? (
+              <EyeIcon className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <EyeSlashIcon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={onClose}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition hover:border-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:border-zinc-800 dark:text-zinc-300"
+            aria-label={t('editorClose')}
+            title={t('actionClose')}
+          >
+            <XMarkIcon className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      <div
+        ref={contentRef}
+        data-slot="floating-editor-content"
+        aria-hidden={isContentHidden}
+        className={`transition-[max-height,opacity,padding] duration-200 motion-reduce:transition-none ${
+          isContentHidden
+            ? 'pointer-events-none max-h-0 overflow-hidden p-0 opacity-0'
+            : 'min-h-0 flex-1 overflow-y-auto p-4 opacity-100'
+        }`}
+      >
         {children}
       </div>
     </aside>
