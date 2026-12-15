@@ -7,14 +7,8 @@ import {
   Squares2X2Icon,
 } from '@heroicons/react/24/outline';
 import type { ComponentType, CSSProperties, SVGProps } from 'react';
-import {
-  landingDemoCards,
-  landingDemoContact,
-  landingDemoCv,
-  landingDemoLanguages,
-  landingDemoProject,
-  landingDemoSkills,
-} from '../landingDemoData';
+import { useLanguage } from '@/shared/i18n/useLanguage';
+import { fullDemos, heroDemos } from '../landingDemoData';
 import type { LandingContent } from '../landing.types';
 import { Reveal, SectionHeading } from './LandingPrimitives';
 
@@ -28,8 +22,12 @@ const icons: Array<ComponentType<SVGProps<SVGSVGElement>>> = [
 ];
 
 function CapabilityPreview({ index }: { index: number }) {
+  const { language, t } = useLanguage();
+  const { languages, contact, cv } = fullDemos[language];
+  const { project, skills, card } = heroDemos[language];
+
   if (index === 0) {
-    const technologies = landingDemoProject.technologies
+    const technologies = project.technologies
       .split(';')
       .map((technology) => technology.trim())
       .slice(0, 3);
@@ -38,14 +36,14 @@ function CapabilityPreview({ index }: { index: number }) {
       <div className="possibility-real-project">
         <div className="possibility-real-project__image">
           <img
-            src={landingDemoProject.images[0]?.imageUrl}
+            src={project.images[0]?.imageUrl}
             alt=""
             loading="lazy"
           />
-          <span>{landingDemoProject.status}</span>
+          <span>{t('projectPublished')}</span>
         </div>
         <div>
-          <strong>{landingDemoProject.name}</strong>
+          <strong>{project.name}</strong>
           <div className="possibility-chip-row">
             {technologies.map((technology) => (
               <span key={technology}>{technology}</span>
@@ -59,12 +57,15 @@ function CapabilityPreview({ index }: { index: number }) {
   if (index === 1) {
     return (
       <div className="possibility-real-skills">
-        {landingDemoSkills.map((skill) => (
+        {skills.map((skill) => (
           <span
             key={skill.id}
             style={{ '--skill-color': skill.skillColor } as CSSProperties}
           >
-            <i /> {skill.skillName}
+            <i />
+            <span>
+              <strong>{skill.skillName}</strong>
+            </span>
           </span>
         ))}
       </div>
@@ -74,7 +75,7 @@ function CapabilityPreview({ index }: { index: number }) {
   if (index === 2) {
     return (
       <div className="possibility-real-languages">
-        {landingDemoLanguages.map((language) => (
+        {languages.map((language) => (
           <div key={language.id}>
             <span>
               <strong>{language.language}</strong>
@@ -93,11 +94,14 @@ function CapabilityPreview({ index }: { index: number }) {
     return (
       <div className="possibility-real-blocks">
         <span className="possibility-real-blocks__card">
-          {landingDemoCards[0].title}
+          {card.title}
         </span>
         <div>
-          {['text', 'list', 'image', 'video', 'file', 'quote'].map((blockType) => (
-            <span key={blockType}>{blockType}</span>
+          {card.blocks.map((block) => (
+            <article key={block.id}>
+              <span>{block.title}</span>
+              <small>{block.content}</small>
+            </article>
           ))}
         </div>
       </div>
@@ -108,16 +112,8 @@ function CapabilityPreview({ index }: { index: number }) {
     return (
       <div className="possibility-real-contact">
         <span>
-          <small>EMAIL</small>
-          {landingDemoContact.publicEmail}
-        </span>
-        <span>
-          <small>GITHUB</small>
-          @{landingDemoContact.gitHub}
-        </span>
-        <span>
-          <small>LINKEDIN</small>
-          /{landingDemoContact.linkedIn}
+          <small>Email</small>
+          {contact.publicEmail}
         </span>
       </div>
     );
@@ -127,8 +123,8 @@ function CapabilityPreview({ index }: { index: number }) {
     <div className="possibility-real-document">
       <DocumentTextIcon />
       <span>
-        <strong>{landingDemoCv.name}</strong>
-        <small>PDF · CV PRINCIPAL</small>
+        <strong>{cv.name}</strong>
+        <small>PDF</small>
       </span>
     </div>
   );

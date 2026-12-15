@@ -17,6 +17,7 @@ import { landingContent } from '../landingContent';
 import { landingParticlesConfig } from '../landingParticlesConfig';
 import type { AuthEntryMode } from '../landing.types';
 import '../styles/landing.css';
+import '../styles/product-demos.css';
 
 interface LandingNavigationState {
   authMode?: AuthEntryMode;
@@ -86,7 +87,10 @@ function LandingPage() {
           content={content.learn}
           onLearn={() => navigate('/learn')}
         />
-        <PortfolioPreviewSection content={content.preview} />
+        <PortfolioPreviewSection
+          content={content.preview}
+          onCreate={() => openAuth('register')}
+        />
         <FinalCtaSection
           content={content.finalCta}
           onCreate={() => openAuth('register')}

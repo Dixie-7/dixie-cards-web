@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AuthContext } from '@/features/auth/context/AuthContext';
 import { authApi } from '@/features/auth/api/authApi';
+import { apiClient } from '@/shared/api/apiClient';
 import { useLanguage } from '@/shared/i18n/useLanguage';
 import {
   clearAuthSession,
@@ -20,6 +21,8 @@ import type { TranslationKey } from '@/shared/i18n/translations';
 interface AuthProviderProps {
   children: ReactNode;
 }
+
+const maxTimeoutDelay = 2_147_483_647;
 
 function getLoginErrorTranslationKey(
   errorCode: AuthErrorCode | undefined,
@@ -61,7 +64,59 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [session, setSession] = useState<AuthSession | null>(() =>
     getStoredAuthSession(),
   );
+  const currentSession = useRef(session);
   const [isLoading, setIsLoading] = useState(false);
+
+  const logout = useCallback(() => {
+    currentSession.current = null;
+    clearAuthSession();
+    setSession(null);
+  }, []);
+
+  useEffect(() => {
+    return apiClient.onUnauthorized((token) => {
+      if (currentSession.current?.token === token) {
+        logout();
+      }
+    });
+  }, [logout]);
+
+  useEffect(() => {
+    if (!session) {
+      return;
+    }
+
+    const expiresAt = Date.parse(session.expiration);
+    let timeoutId: number | undefined;
+
+    const checkExpiration = () => {
+      window.clearTimeout(timeoutId);
+
+      if (currentSession.current !== session) {
+        return;
+      }
+
+      const remaining = expiresAt - Date.now();
+
+      if (!Number.isFinite(remaining) || remaining <= 0) {
+        logout();
+        return;
+      }
+
+      timeoutId = window.setTimeout(
+        checkExpiration,
+        Math.min(remaining, maxTimeoutDelay),
+      );
+    };
+
+    checkExpiration();
+    window.addEventListener('focus', checkExpiration);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.removeEventListener('focus', checkExpiration);
+    };
+  }, [session, logout]);
 
   const login = useCallback(async (credentials: LoginRequestDto) => {
     setIsLoading(true);
@@ -84,6 +139,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const nextSession = createSessionFromLoginResponse(result.data);
 
       saveAuthSession(nextSession);
+      currentSession.current = nextSession;
       setSession(nextSession);
     } finally {
       setIsLoading(false);
@@ -146,11 +202,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     },
     [language],
   );
-
-  const logout = useCallback(() => {
-    clearAuthSession();
-    setSession(null);
-  }, []);
 
   const value = useMemo(
     () => ({

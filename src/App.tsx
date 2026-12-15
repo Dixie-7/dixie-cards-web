@@ -20,6 +20,9 @@ const LearnDixiePage = lazy(
 const PortfolioPage = lazy(
   () => import('@/features/portfolio/pages/PortfolioPage'),
 );
+const PortfolioDemoPage = lazy(
+  () => import('@/features/portfolio-demo/pages/PortfolioDemoPage'),
+);
 const PublicPortfolioPage = lazy(
   () => import('@/features/public-portfolio/pages/PublicPortfolioPage'),
 );
@@ -75,6 +78,7 @@ function App() {
         <Routes>
           <Route path="/" element={withAuthProvider(<LandingPage />)} />
           <Route path="/learn" element={<LearnDixiePage />} />
+          <Route path="/demo/:profile" element={<PortfolioDemoPage />} />
           <Route
             path="/portfolio"
             element={withAuthProvider(<ProtectedPortfolioRoute />)}

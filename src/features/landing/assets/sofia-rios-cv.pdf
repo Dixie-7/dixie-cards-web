@@ -1,0 +1,63 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 667 >>
+stream
+BT
+/F1 26 Tf
+60 744 Td
+(Sofia Rios) Tj
+/F1 12 Tf
+0 -24 Td
+(Desarrolladora web / Web developer) Tj
+0 -34 Td
+(CV de ejemplo para Dixie Cards / Sample resume for Dixie Cards) Tj
+0 -46 Td
+/F1 16 Tf
+(Proyecto seleccionado / Selected project) Tj
+/F1 12 Tf
+0 -26 Td
+(EasyFarm - Panel para coordinar el cambio de turno en farmacias.) Tj
+0 -19 Td
+(EasyFarm - A dashboard for pharmacy shift handovers.) Tj
+0 -46 Td
+/F1 16 Tf
+(Tecnologias / Technologies) Tj
+/F1 12 Tf
+0 -26 Td
+(React, TypeScript, ASP.NET Core, PostgreSQL) Tj
+0 -46 Td
+/F1 16 Tf
+(Idiomas / Languages) Tj
+/F1 12 Tf
+0 -26 Td
+(Espanol / Spanish: native. English / Ingles: B2.) Tj
+0 -46 Td
+(sofia@example.com) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1028
+%%EOF

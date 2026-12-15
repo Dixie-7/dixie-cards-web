@@ -98,11 +98,21 @@ const axiosClient = axios.create({
   validateStatus: () => true,
 });
 
+const unauthorizedListeners = new Set<(token: string) => void>();
+
 function createNetworkErrorMessage(fallbackErrorMessage?: string) {
   return fallbackErrorMessage ?? 'No se pudo conectar con el servidor.';
 }
 
 export const apiClient = {
+  onUnauthorized(listener: (token: string) => void) {
+    unauthorizedListeners.add(listener);
+
+    return () => {
+      unauthorizedListeners.delete(listener);
+    };
+  },
+
   async request<TData = unknown>(
     path: string,
     {
@@ -124,6 +134,10 @@ export const apiClient = {
         method,
         url: normalizeApiPath(path),
       });
+
+      if (response.status === 401 && token) {
+        unauthorizedListeners.forEach((listener) => listener(token));
+      }
 
       if (response.status < 200 || response.status >= 300) {
         if (throwOnHttpError) {

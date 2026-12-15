@@ -1,0 +1,430 @@
+.portfolio-gallery-wrap {
+  margin-top: clamp(32px, 5vw, 54px);
+}
+
+.portfolio-gallery,
+.portfolio-demo-page {
+  --demo-accent: #85d5ed;
+  --demo-stage: #101a22;
+  --demo-line: #364b58;
+  --demo-ink: #eef5f8;
+  --demo-muted: #b9cbd5;
+  --demo-project: #18262f;
+}
+
+[data-profile='designer'] {
+  --demo-accent: #c6a8ff;
+  --demo-stage: #13121e;
+  --demo-line: #403551;
+  --demo-ink: #f6efff;
+  --demo-muted: #c9bedc;
+}
+
+[data-profile='photographer'] {
+  --demo-accent: #c5e5d7;
+  --demo-stage: #dce7e4;
+  --demo-line: #a6b8b3;
+  --demo-ink: #1f3234;
+  --demo-muted: #3f5557;
+  --demo-project: #f1f4f0;
+}
+
+.portfolio-gallery__selector {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.portfolio-gallery__choice {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.portfolio-gallery__choice[data-choice='developer'] { --choice-accent: #85d5ed; }
+.portfolio-gallery__choice[data-choice='designer'] { --choice-accent: #c6a8ff; }
+.portfolio-gallery__choice[data-choice='photographer'] { --choice-accent: #c5e5d7; }
+
+.portfolio-gallery__choice-body {
+  display: flex;
+  min-height: 58px;
+  height: 100%;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 14px;
+  border: 1px solid var(--landing-border-strong);
+  border-radius: 10px;
+  background: #11131a;
+  color: var(--landing-text);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.portfolio-gallery__choice-body > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.portfolio-gallery__choice-body strong {
+  font-size: 0.90625rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-gallery__choice-body small {
+  color: #b4afc0;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.portfolio-gallery__choice-body svg,
+.portfolio-demo-page__back svg,
+.portfolio-demo-page__contact svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.portfolio-gallery__choice-body svg {
+  color: var(--choice-accent);
+}
+
+.portfolio-gallery__choice:hover .portfolio-gallery__choice-body,
+.portfolio-gallery__choice input:checked + .portfolio-gallery__choice-body {
+  border-color: var(--choice-accent);
+  background: color-mix(in srgb, var(--choice-accent) 11%, #11131a);
+}
+
+.portfolio-gallery__choice input:focus-visible + .portfolio-gallery__choice-body,
+.portfolio-demo-page__back:focus-visible {
+  outline: 2px solid #d1c4ff;
+  outline-offset: 3px;
+}
+
+.portfolio-gallery__stage {
+  padding: clamp(12px, 2.25vw, 24px);
+  border: 1px solid var(--demo-line);
+  border-radius: 18px;
+  background: var(--demo-stage);
+  box-shadow: 0 25px 65px #0005;
+}
+
+.portfolio-gallery__preview {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: clamp(12px, 2vw, 20px);
+}
+
+.portfolio-gallery__cards {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: clamp(18px, 2.2vw, 30px);
+}
+
+.portfolio-gallery__cards > [data-user-card-id] {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.portfolio-gallery__cards > article:first-child {
+  flex-grow: 2;
+  padding: 13px 16px;
+}
+
+.portfolio-gallery__cards > article:first-child [data-block-header] {
+  margin-bottom: 5px;
+}
+
+.portfolio-gallery__cards > article:first-child [data-block-title] {
+  font-size: clamp(1.55rem, 2.8vw, 2.45rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.portfolio-gallery__sample-card {
+  overflow-wrap: anywhere;
+}
+
+.portfolio-gallery__cards .portfolio-gallery__sample-card {
+  flex-grow: 3;
+  padding: 15px 17px;
+}
+
+.portfolio-gallery__sample-card [data-card-header] {
+  margin-bottom: 11px;
+}
+
+.portfolio-gallery__sample-card h2 {
+  font-size: clamp(1.17rem, 2.15vw, 1.7rem);
+  line-height: 1.15;
+}
+
+.portfolio-gallery__sample-card [data-card-description] {
+  margin-top: 6px;
+}
+
+.portfolio-gallery__sample-card blockquote {
+  font-size: 1rem;
+}
+
+.portfolio-gallery__project {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--demo-line);
+  border-radius: 11px;
+  background: var(--demo-project);
+  color: var(--demo-ink);
+}
+
+.portfolio-gallery__project img {
+  width: 100%;
+  aspect-ratio: 2.05;
+  border-radius: 10px 10px 0 0;
+  background: var(--demo-stage);
+  object-fit: cover;
+}
+
+.portfolio-gallery[data-profile='designer'] .portfolio-gallery__preview {
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+}
+
+.portfolio-gallery[data-profile='designer'] .portfolio-gallery__stage {
+  background: radial-gradient(ellipse at top left, #28203a, var(--demo-stage) 68%);
+}
+
+.portfolio-gallery[data-profile='designer'] .portfolio-gallery__cards > article:first-child,
+.portfolio-gallery[data-profile='designer'] .portfolio-gallery__sample-card,
+.portfolio-gallery__work .portfolio-gallery__art-card {
+  border-radius: 12px;
+  box-shadow: 0 10px 24px #0a071938;
+}
+
+.portfolio-gallery__work {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 12px);
+}
+
+.portfolio-gallery__work .portfolio-gallery__art-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(6px, 0.9vw, 12px);
+}
+
+.portfolio-gallery__art-card [data-card-header] {
+  margin-bottom: 9px;
+}
+
+.portfolio-gallery__art-card [data-card-title] {
+  font-size: clamp(0.875rem, 1.5vw, 1.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-gallery__art-card [data-card-blocks] {
+  display: block;
+  margin: 0;
+}
+
+.portfolio-gallery__art-card [data-user-card-block-id] {
+  padding: 0;
+}
+
+.portfolio-gallery__art-card img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.portfolio-gallery[data-profile='photographer'] .portfolio-gallery__sample-card img {
+  aspect-ratio: 2.35;
+}
+
+.portfolio-gallery__project figcaption {
+  display: grid;
+  gap: 4px;
+  padding: 12px 15px 14px;
+}
+
+.portfolio-gallery__project h3 {
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.portfolio-gallery__project p {
+  color: var(--demo-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.portfolio-gallery__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.portfolio-gallery__footer .landing-button {
+  min-width: min(100%, 10rem);
+  padding-inline: 28px;
+}
+
+.portfolio-gallery__loading {
+  display: grid;
+  min-height: 16rem;
+  place-items: center;
+  color: var(--demo-ink);
+}
+
+.portfolio-demo-page {
+  min-height: 100svh;
+  background: var(--demo-stage);
+  color: var(--demo-ink);
+}
+
+.portfolio-demo-page__header {
+  border-bottom: 1px solid #ffffff26;
+  background: #101119;
+  color: #f1edfa;
+}
+
+.portfolio-demo-page__header > div {
+  display: flex;
+  width: min(100% - 32px, 64rem);
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline: auto;
+}
+
+.portfolio-demo-page__back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 680;
+}
+
+.portfolio-demo-page__body {
+  position: relative;
+  isolation: isolate;
+  min-height: calc(100svh - 68px);
+}
+
+.portfolio-demo-page__content {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(14px, 3vw, 38px);
+}
+
+.portfolio-demo-page__projects section {
+  padding-block: 0 34px;
+}
+
+/* Keep the real carousel in normal flow so translated detail and image controls
+   have room on narrow viewports. */
+.portfolio-demo-page__projects section > div > div {
+  min-height: 0;
+}
+
+.portfolio-demo-page__projects article {
+  position: relative;
+  inset: auto;
+}
+
+.portfolio-demo-page__projects article > div:first-child {
+  height: auto;
+  aspect-ratio: 2.05;
+}
+
+.portfolio-demo-page__content [data-block-image-frame] figcaption {
+  overflow-wrap: anywhere;
+}
+
+.portfolio-demo-page__contact {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 18px 16px 34px;
+}
+
+.portfolio-demo-page__contact h2 {
+  margin-bottom: 8px;
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+
+.portfolio-demo-page__contact p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--demo-muted);
+  overflow-wrap: anywhere;
+}
+
+.portfolio-demo-page__content > section > div > div > h2 {
+  color: var(--demo-ink);
+}
+
+.portfolio-demo-page[data-profile='developer'] .portfolio-demo-page__content > section > div > div > p {
+  color: #8ee0f1;
+}
+
+.portfolio-demo-page[data-profile='designer'] .portfolio-demo-page__content > section > div > div > p {
+  color: var(--demo-accent);
+}
+
+@media (max-width: 680px) {
+  .portfolio-gallery[data-profile='designer'] .portfolio-gallery__preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portfolio-gallery[data-profile='designer'] .portfolio-gallery__cards {
+    display: flex;
+  }
+
+  .portfolio-gallery__choice-body {
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 3px;
+    text-align: center;
+  }
+
+  .portfolio-gallery__choice-body strong {
+    font-size: 0.8rem;
+  }
+
+  .portfolio-gallery__choice-body small {
+    display: none;
+  }
+
+  .portfolio-gallery__preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portfolio-gallery__cards {
+    display: contents;
+  }
+
+  .portfolio-gallery__sample-card {
+    order: 1;
+  }
+
+  .portfolio-gallery__project img,
+  .portfolio-demo-page__projects article > div:first-child {
+    aspect-ratio: 1.55;
+  }
+
+}

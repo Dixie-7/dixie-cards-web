@@ -24,13 +24,8 @@ export interface LandingContent {
     primaryCta: string;
     secondaryCta: string;
     reassurance: string;
-    canvasLabel: string;
-    available: string;
-    role: string;
     projectLabel: string;
-    projectTitle: string;
     skillsLabel: string;
-    contactLabel: string;
   };
   possibilities: {
     eyebrow: string;
@@ -47,12 +42,15 @@ export interface LandingContent {
     title: string;
     description: string;
     bullets: string[];
-    panelLabel: string;
-    liveLabel: string;
-    sections: Array<{ label: string; enabled: boolean }>;
-    cardTitle: string;
-    cardDescription: string;
-    addBlock: string;
+    resultLabel: string;
+    tryDemo: string;
+    blocksLabel: string;
+    backgroundNames: {
+      warm: string;
+      violet: string;
+      blue: string;
+      green: string;
+    };
   };
   process: {
     eyebrow: string;
@@ -76,21 +74,7 @@ export interface LandingContent {
     eyebrow: string;
     title: string;
     description: string;
-    browserLabel: string;
-    profileRole: string;
-    profileBio: string;
-    projectsLabel: string;
-    featured: string;
-    projectOne: string;
-    projectOneType: string;
-    projectTwo: string;
-    projectTwoType: string;
-    skillsLabel: string;
-    languagesLabel: string;
-    languageOne: string;
-    languageTwo: string;
-    contactLabel: string;
-    contactCta: string;
+    createCta: string;
   };
   finalCta: {
     eyebrow: string;
