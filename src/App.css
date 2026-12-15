@@ -221,6 +221,18 @@
   box-shadow: 0 18px 50px rgba(10, 7, 19, 0.25);
 }
 
+.floating-navbar__action-button--danger {
+  border-color: rgba(248, 113, 113, 0.32);
+  color: #fca5a5;
+}
+
+.floating-navbar__action-button--danger:hover,
+.floating-navbar__action-button--danger:focus-visible {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(127, 29, 29, 0.72);
+  color: #fee2e2;
+}
+
 .floating-navbar__icon {
   width: 1rem;
   height: 1rem;
@@ -274,6 +286,40 @@
   font-weight: 800;
 }
 
+.floating-navbar__mobile-action {
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+}
+
+.floating-navbar__mobile-action--primary {
+  margin-top: 8px;
+  border: 1px solid transparent !important;
+  background: #fff5ff !important;
+  color: #13111b !important;
+}
+
+.floating-navbar__mobile-action--secondary {
+  margin-top: 4px;
+  border: 1px solid rgba(169, 151, 255, 0.35) !important;
+  background: rgba(169, 151, 255, 0.1) !important;
+  color: #eee9ff !important;
+}
+
+.floating-navbar__mobile-action--danger {
+  margin-top: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.52) !important;
+  background: rgba(127, 29, 29, 0.38) !important;
+  color: #fecaca !important;
+}
+
+.floating-navbar__mobile-action--danger:hover,
+.floating-navbar__mobile-action--danger:focus-visible {
+  border-color: rgba(248, 113, 113, 0.82) !important;
+  background: rgba(127, 29, 29, 0.68) !important;
+  color: #fee2e2 !important;
+}
+
 .app-section-anchor,
 #home {
   scroll-margin-top: 100px;
@@ -295,7 +341,6 @@
   }
 
   .floating-navbar__nav,
-  .floating-navbar__primary-button,
   .floating-navbar__action-button {
     display: none;
   }
@@ -335,6 +380,17 @@
 
   .floating-navbar__brand-wordmark span {
     font-size: 0.6rem;
+  }
+
+  .floating-navbar__primary-button {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .floating-navbar__primary-button .floating-navbar__icon {
+    display: none;
   }
 
   .floating-navbar__owner {

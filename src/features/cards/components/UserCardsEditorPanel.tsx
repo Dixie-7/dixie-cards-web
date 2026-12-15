@@ -22,7 +22,6 @@ import {
 } from 'react';
 import {
   blockImageFitOptions,
-  blockImagePositionOptions,
   blockStyleOptions,
   cardStyleOptions,
 } from '@/features/cards/constants/cardEditorOptions';
@@ -34,10 +33,12 @@ import type {
   UserCardPayload,
 } from '@/features/cards/types/userCard.types';
 import {
+  getImageObjectPosition,
   getHorizontalPlacementClassFromStyleText,
   normalizeStyleText,
   replaceStyleOption,
   styleTextIncludes,
+  upsertImageObjectPosition,
 } from '@/features/cards/services/styleText';
 import FloatingEditorWindow from './FloatingEditorWindow';
 import UserCard from './UserCard';
@@ -257,23 +258,6 @@ function createPreviewBlock(
   };
 }
 
-type ImageAxisPosition = 0 | 1 | 2;
-
-const imagePositionCoordinates: Record<
-  string,
-  { x: ImageAxisPosition; y: ImageAxisPosition }
-> = {
-  'block-image-position-top-left': { x: 0, y: 0 },
-  'block-image-position-top': { x: 1, y: 0 },
-  'block-image-position-top-right': { x: 2, y: 0 },
-  'block-image-position-left': { x: 0, y: 1 },
-  'block-image-position-center': { x: 1, y: 1 },
-  'block-image-position-right': { x: 2, y: 1 },
-  'block-image-position-bottom-left': { x: 0, y: 2 },
-  'block-image-position-bottom': { x: 1, y: 2 },
-  'block-image-position-bottom-right': { x: 2, y: 2 },
-};
-
 function ImageDisplayControls({
   value,
   onChange,
@@ -291,34 +275,19 @@ function ImageDisplayControls({
       )
       .find((option) => styleTextIncludes(value, option))?.id ??
     blockImageFitOptions[0]?.id;
-  const selectedPositionId =
-    blockImagePositionOptions.find((option) =>
-      styleTextIncludes(value, option),
-    )?.id ?? blockImagePositionOptions[0]?.id;
-  const selectedCoordinates = imagePositionCoordinates[
-    selectedPositionId ?? 'block-image-position-center'
-  ] ?? { x: 1 as ImageAxisPosition, y: 1 as ImageAxisPosition };
+  const selectedCoordinates = getImageObjectPosition(value);
   const showPositionControls = selectedFitId === 'block-image-fit-cover';
   const showStretchWarning = selectedFitId === 'block-image-fit-stretch';
   const updatePosition = (
     axis: 'x' | 'y',
-    nextValue: ImageAxisPosition,
+    nextValue: number,
   ) => {
-    const coordinates = {
-      ...selectedCoordinates,
-      [axis]: nextValue,
-    };
-    const option = blockImagePositionOptions.find((candidate) => {
-      const candidateCoordinates = imagePositionCoordinates[candidate.id];
-      return (
-        candidateCoordinates?.x === coordinates.x &&
-        candidateCoordinates.y === coordinates.y
-      );
-    });
-
-    if (option) {
-      onChange(replaceStyleOption(value, option, blockImagePositionOptions));
-    }
+    onChange(
+      upsertImageObjectPosition(value, {
+        ...selectedCoordinates,
+        [axis]: nextValue,
+      }),
+    );
   };
   const optionClass = (selected: boolean) =>
     `flex min-h-12 items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
@@ -379,59 +348,31 @@ function ImageDisplayControls({
               <span className={labelClass}>{t('imagePositionXAxis')}</span>
               <input
                 type="range"
-                min={0}
-                max={2}
+                min={1}
+                max={100}
                 step={1}
                 value={selectedCoordinates.x}
                 onChange={(event) =>
-                  updatePosition(
-                    'x',
-                    Number(event.target.value) as ImageAxisPosition,
-                  )
+                  updatePosition('x', Number(event.target.value))
                 }
-                aria-valuetext={
-                  [
-                    t('imagePositionLeft'),
-                    t('imagePositionCenter'),
-                    t('imagePositionRight'),
-                  ][selectedCoordinates.x]
-                }
+                aria-valuetext={`${selectedCoordinates.x}%`}
                 className="w-full accent-cyan-700"
               />
-              <span className="mt-1 grid grid-cols-3 text-[0.65rem] text-zinc-500 dark:text-zinc-400">
-                <span>{t('imagePositionLeft')}</span>
-                <span className="text-center">{t('imagePositionCenter')}</span>
-                <span className="text-right">{t('imagePositionRight')}</span>
-              </span>
             </label>
             <label>
               <span className={labelClass}>{t('imagePositionYAxis')}</span>
               <input
                 type="range"
-                min={0}
-                max={2}
+                min={1}
+                max={100}
                 step={1}
                 value={selectedCoordinates.y}
                 onChange={(event) =>
-                  updatePosition(
-                    'y',
-                    Number(event.target.value) as ImageAxisPosition,
-                  )
+                  updatePosition('y', Number(event.target.value))
                 }
-                aria-valuetext={
-                  [
-                    t('imagePositionTop'),
-                    t('imagePositionCenter'),
-                    t('imagePositionBottom'),
-                  ][selectedCoordinates.y]
-                }
+                aria-valuetext={`${selectedCoordinates.y}%`}
                 className="w-full accent-cyan-700"
               />
-              <span className="mt-1 grid grid-cols-3 text-[0.65rem] text-zinc-500 dark:text-zinc-400">
-                <span>{t('imagePositionTop')}</span>
-                <span className="text-center">{t('imagePositionCenter')}</span>
-                <span className="text-right">{t('imagePositionBottom')}</span>
-              </span>
             </label>
           </div>
         </fieldset>
@@ -453,7 +394,7 @@ function EditorActions({
   return (
     <div
       data-slot="editor-actions"
-      className="sticky bottom-0 z-10 -mx-4 mt-4 grid grid-cols-2 gap-2 border-t border-zinc-200 bg-white/95 px-4 pb-1 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
+      className="sticky -bottom-4 z-10 -mx-4 -mb-4 mt-4 grid grid-cols-2 gap-2 border-t border-zinc-200 bg-white/95 px-4 pb-1 pt-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95"
     >
       <button
         type="submit"

@@ -241,6 +241,13 @@ const cardTemplateLabelKeys: Record<string, TranslationKey> = {
   default: 'cardTemplateDefaultOption',
   feature: 'cardTemplateFeatureOption',
   editorial: 'cardTemplateEditorialOption',
+  showcase: 'cardTemplateShowcaseOption',
+  aurora: 'cardTemplateAuroraOption',
+  sunset: 'cardTemplateSunsetOption',
+  glass: 'cardTemplateGlassOption',
+  spotlight: 'cardTemplateSpotlightOption',
+  'neo-brutalist': 'cardTemplateNeoBrutalistOption',
+  paper: 'cardTemplatePaperOption',
 };
 
 const blockTemplateLabelKeys: Record<string, TranslationKey> = {
@@ -256,22 +263,67 @@ const blockTemplateLabelKeys: Record<string, TranslationKey> = {
   'main-presentation': 'blockTemplateMainPresentationOption',
   'main-skills': 'blockTemplateMainSkillsOption',
   'main-photo': 'blockTemplateMainPhotoOption',
+  bento: 'blockTemplateBentoOption',
+  aurora: 'blockTemplateAuroraOption',
+  sunset: 'blockTemplateSunsetOption',
+  glass: 'blockTemplateGlassOption',
+};
+
+const templatePreviewStyles: Record<string, string> = {
+  default:
+    'border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
+  feature:
+    'border-cyan-300 bg-cyan-50 text-cyan-700 dark:border-cyan-400/30 dark:bg-cyan-950/30 dark:text-cyan-200',
+  featured:
+    'border-cyan-300 bg-cyan-50 text-cyan-700 dark:border-cyan-400/30 dark:bg-cyan-950/30 dark:text-cyan-200',
+  editorial:
+    'grid-cols-[1.4fr_0.6fr] border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-400/30 dark:bg-violet-950/30 dark:text-violet-200',
+  showcase:
+    'border-zinc-700 bg-linear-to-br from-zinc-950 via-zinc-900 to-violet-950 text-violet-200 shadow-inner',
+  aurora:
+    'border-cyan-300 bg-linear-to-br from-cyan-100 via-violet-100 to-white text-violet-700 dark:border-cyan-300/30 dark:from-cyan-950 dark:via-violet-950 dark:to-zinc-950 dark:text-cyan-200',
+  sunset:
+    'border-rose-300 bg-linear-to-br from-amber-100 via-rose-100 to-white text-rose-700 dark:border-rose-300/30 dark:from-amber-950 dark:via-rose-950 dark:to-zinc-950 dark:text-amber-200',
+  glass:
+    'border-white/80 bg-white/55 text-violet-700 shadow-md ring-1 ring-zinc-950/5 backdrop-blur dark:border-white/15 dark:bg-zinc-900/55 dark:text-violet-200 dark:ring-white/10',
+  spotlight:
+    'border-cyan-300/30 bg-[radial-gradient(circle_at_top_right,rgba(34,211,238,0.28),transparent_42%),#09090b] text-cyan-200 shadow-md',
+  'neo-brutalist':
+    'rounded-none border-2 border-zinc-950 bg-lime-200 text-zinc-950 shadow-[3px_3px_0_0_#18181b] dark:border-white dark:bg-fuchsia-300 dark:shadow-[3px_3px_0_0_#ffffff]',
+  paper:
+    'rounded-sm border-amber-300 bg-[#fffaf0] text-amber-800 shadow-sm dark:border-amber-200/20 dark:bg-stone-900 dark:text-amber-200',
+  wide:
+    'grid-cols-[1.4fr_0.6fr] border-violet-300 bg-violet-50 text-violet-700 dark:border-violet-400/30 dark:bg-violet-950/30 dark:text-violet-200',
+  split:
+    'grid-cols-2 border-violet-300 bg-zinc-100 text-violet-700 dark:border-violet-400/30 dark:bg-zinc-900 dark:text-violet-200',
+  highlight:
+    'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-950/30 dark:text-emerald-200',
+  'main-highlight':
+    'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-400/30 dark:bg-blue-950/30 dark:text-blue-200',
+  'main-wide':
+    'grid-cols-[1.5fr_0.5fr] border-zinc-400 bg-zinc-100 text-zinc-700 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200',
+  'main-presentation':
+    'border-cyan-300 bg-linear-to-br from-white via-cyan-50 to-emerald-50 text-cyan-700 dark:border-cyan-400/30 dark:from-zinc-950 dark:via-cyan-950 dark:to-emerald-950 dark:text-cyan-200',
+  'main-skills':
+    'grid-cols-3 border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-950/30 dark:text-emerald-200',
+  'main-photo':
+    'grid-cols-[1.5fr_0.5fr] border-zinc-400 bg-zinc-800 text-zinc-100 dark:border-zinc-600 dark:bg-zinc-900',
+  bento:
+    'grid-cols-[1fr_0.75fr_0.75fr] border-zinc-300 bg-white text-zinc-700 shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
 };
 
 function TemplatePreview({ value }: { value: string }) {
+  const previewStyle =
+    templatePreviewStyles[value] ?? templatePreviewStyles.default;
+
   return (
     <span
-      className={`grid h-10 w-full gap-1 rounded-md border p-1.5 ${
-        value.includes('highlight') || value === 'feature'
-          ? 'border-cyan-300 bg-cyan-50 dark:border-cyan-400/30 dark:bg-cyan-950/30'
-          : value.includes('editorial') || value.includes('wide')
-            ? 'grid-cols-[1.4fr_0.6fr] border-violet-300 bg-violet-50 dark:border-violet-400/30 dark:bg-violet-950/30'
-            : 'border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900'
-      }`}
+      className={`grid h-11 w-full gap-1 overflow-hidden rounded-md border p-1.5 ${previewStyle}`}
       aria-hidden="true"
     >
       <span className="rounded-sm bg-current opacity-20" />
       <span className="rounded-sm bg-current opacity-10" />
+      <span className="rounded-sm bg-current opacity-15" />
     </span>
   );
 }
@@ -288,7 +340,7 @@ export function CardTemplateControl({
   return (
     <fieldset className="md:col-span-2">
       <legend className={labelClass}>{t('cardTemplate')}</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {cardTemplateOptions.map((option) => {
           const selected = option.value === value;
           const labelKey = cardTemplateLabelKeys[option.value];

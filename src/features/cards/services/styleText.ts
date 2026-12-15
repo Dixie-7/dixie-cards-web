@@ -1,5 +1,8 @@
 import type { CSSProperties } from 'react';
-import type { StyleOption } from '@/features/cards/constants/cardEditorOptions';
+import {
+  blockImagePositionOptions,
+  type StyleOption,
+} from '@/features/cards/constants/cardEditorOptions';
 
 const placementClasses = new Set([
   'self-start',
@@ -13,6 +16,24 @@ const horizontalPlacementClasses = new Set([
   'mx-auto',
   'ml-auto',
 ]);
+
+const imagePositionTokenPattern =
+  /^dixie-image-position-(x|y)-(\d{1,3})$/;
+
+const legacyImagePositionCoordinates: Record<
+  string,
+  { x: number; y: number }
+> = {
+  'block-image-position-top-left': { x: 1, y: 1 },
+  'block-image-position-top': { x: 50, y: 1 },
+  'block-image-position-top-right': { x: 100, y: 1 },
+  'block-image-position-left': { x: 1, y: 50 },
+  'block-image-position-center': { x: 50, y: 50 },
+  'block-image-position-right': { x: 100, y: 50 },
+  'block-image-position-bottom-left': { x: 1, y: 100 },
+  'block-image-position-bottom': { x: 50, y: 100 },
+  'block-image-position-bottom-right': { x: 100, y: 100 },
+};
 
 export type HexColorTarget = 'bg' | 'text' | 'border' | 'ring';
 
@@ -101,6 +122,63 @@ export function replaceStyleOption(
   );
 
   return normalizeStyleText(`${clearedStyleText} ${option.styleText}`);
+}
+
+function getSafeImagePosition(value: number) {
+  return Number.isFinite(value)
+    ? Math.min(Math.max(Math.round(value), 1), 100)
+    : 50;
+}
+
+export function getImageObjectPosition(
+  styleText: string | null | undefined,
+) {
+  const tokens = getTokens(styleText);
+  const legacyOption = blockImagePositionOptions.find((option) =>
+    styleTextIncludes(styleText, option),
+  );
+  const legacyPosition = legacyOption
+    ? legacyImagePositionCoordinates[legacyOption.id]
+    : undefined;
+  const position = {
+    x: legacyPosition?.x ?? 50,
+    y: legacyPosition?.y ?? 50,
+  };
+
+  for (const token of tokens) {
+    const match = token.match(imagePositionTokenPattern);
+
+    if (!match?.[1] || !match[2]) {
+      continue;
+    }
+
+    position[match[1] as 'x' | 'y'] = getSafeImagePosition(
+      Number(match[2]),
+    );
+  }
+
+  return position;
+}
+
+export function upsertImageObjectPosition(
+  styleText: string | null | undefined,
+  position: { x: number; y: number },
+) {
+  const legacyTokens = blockImagePositionOptions.flatMap((option) =>
+    getTokens(option.styleText),
+  );
+  const nextTokens = getTokens(styleText).filter(
+    (token) =>
+      !imagePositionTokenPattern.test(token) &&
+      !legacyTokens.includes(token),
+  );
+
+  nextTokens.push(
+    `dixie-image-position-x-${getSafeImagePosition(position.x)}`,
+    `dixie-image-position-y-${getSafeImagePosition(position.y)}`,
+  );
+
+  return normalizeStyleText(nextTokens.join(' '));
 }
 
 export function getPlacementClassFromStyleText(styleText?: string | null) {

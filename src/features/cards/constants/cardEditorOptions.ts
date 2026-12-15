@@ -40,6 +40,13 @@ export const cardTemplateOptions: TemplateOption[] = [
   { value: 'default', label: 'Default' },
   { value: 'feature', label: 'Feature' },
   { value: 'editorial', label: 'Editorial' },
+  { value: 'showcase', label: 'Showcase' },
+  { value: 'aurora', label: 'Aurora' },
+  { value: 'sunset', label: 'Sunset' },
+  { value: 'glass', label: 'Glass' },
+  { value: 'spotlight', label: 'Spotlight' },
+  { value: 'neo-brutalist', label: 'Neo Brutalist' },
+  { value: 'paper', label: 'Paper' },
 ];
 
 export const blockTemplateOptions: TemplateOption[] = [
@@ -55,6 +62,10 @@ export const blockTemplateOptions: TemplateOption[] = [
   { value: 'main-presentation', label: 'Main Presentation' },
   { value: 'main-skills', label: 'Main Skills' },
   { value: 'main-photo', label: 'Main Photo' },
+  { value: 'bento', label: 'Bento' },
+  { value: 'aurora', label: 'Aurora' },
+  { value: 'sunset', label: 'Sunset' },
+  { value: 'glass', label: 'Glass' },
 ];
 
 export const blockImageFitOptions: StyleOption[] = [

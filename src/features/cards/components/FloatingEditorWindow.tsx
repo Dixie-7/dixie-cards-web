@@ -10,6 +10,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '@/shared/i18n/useLanguage';
 import { createPortal } from 'react-dom';
 
@@ -35,6 +36,7 @@ const viewportPadding = 16;
 const compactViewportPadding = 8;
 const defaultWidth = 460;
 const hiddenWidth = 120;
+const hiddenHeight = 59;
 const compactViewportQuery = '(max-width: 639px)';
 
 function clamp(value: number, min: number, max: number) {
@@ -51,10 +53,12 @@ function getClampedPosition(position: Position, width: number, height: number) {
   };
 }
 
-function getDefaultPosition(panel: HTMLDivElement, avoidSelector?: string | null) {
-  const panelRect = panel.getBoundingClientRect();
-  const width = panelRect.width || Math.min(defaultWidth, window.innerWidth - viewportPadding * 2);
-  const height = panelRect.height || Math.min(720, window.innerHeight - viewportPadding * 2);
+function getDefaultPosition(avoidSelector?: string | null) {
+  const width = Math.min(
+    defaultWidth,
+    window.innerWidth - viewportPadding * 2,
+  );
+  const height = Math.min(720, window.innerHeight - viewportPadding * 2);
   const fallback = getClampedPosition(
     {
       x: window.innerWidth - width - viewportPadding,
@@ -75,29 +79,26 @@ function getDefaultPosition(panel: HTMLDivElement, avoidSelector?: string | null
   }
 
   const targetRect = target.getBoundingClientRect();
+  const rightAlignedX = window.innerWidth - width - viewportPadding;
   const candidates = [
     {
-      x: targetRect.right + viewportPadding,
-      y: targetRect.top,
+      x: rightAlignedX,
+      y: fallback.y,
     },
     {
-      x: targetRect.left - width - viewportPadding,
-      y: targetRect.top,
-    },
-    {
-      x: window.innerWidth - width - viewportPadding,
+      x: rightAlignedX,
       y: viewportPadding,
     },
     {
-      x: viewportPadding,
-      y: viewportPadding,
+      x: rightAlignedX,
+      y: targetRect.bottom + viewportPadding,
     },
     {
-      x: window.innerWidth - width - viewportPadding,
-      y: window.innerHeight - height - viewportPadding,
+      x: rightAlignedX,
+      y: targetRect.top - height - viewportPadding,
     },
     {
-      x: viewportPadding,
+      x: rightAlignedX,
       y: window.innerHeight - height - viewportPadding,
     },
   ];
@@ -131,12 +132,24 @@ export default function FloatingEditorWindow({
   onClose,
 }: FloatingEditorWindowProps) {
   const { t } = useLanguage();
-  const panelRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const panelRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const visibleSizeRef = useRef({ width: defaultWidth, height: 720 });
-  const [position, setPosition] = useState<Position | null>(null);
+  const [position, setPosition] = useState<Position | null>(() =>
+    typeof window !== 'undefined' &&
+    !window.matchMedia(compactViewportQuery).matches
+      ? getDefaultPosition()
+      : null,
+  );
   const [dragState, setDragState] = useState<DragState | null>(null);
   const [isContentHidden, setIsContentHidden] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const [visibleHeight, setVisibleHeight] = useState(() =>
+    typeof window === 'undefined'
+      ? 720
+      : Math.min(720, window.innerHeight - viewportPadding * 2),
+  );
   const [isCompactViewport, setIsCompactViewport] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -149,13 +162,19 @@ export default function FloatingEditorWindow({
       setIsCompactViewport(event.matches);
       setIsContentHidden(false);
       setDragState(null);
-      setPosition(null);
+      setPosition(event.matches ? null : getDefaultPosition(avoidSelector));
+
+      if (!event.matches) {
+        setVisibleHeight(
+          Math.min(720, window.innerHeight - viewportPadding * 2),
+        );
+      }
     };
 
     mediaQuery.addEventListener('change', handleChange);
 
     return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
+  }, [avoidSelector]);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -164,19 +183,34 @@ export default function FloatingEditorWindow({
       return;
     }
 
-    const panelRect = panel.getBoundingClientRect();
+    const nextHeight = Math.min(
+      720,
+      window.innerHeight - viewportPadding * 2,
+    );
+
     visibleSizeRef.current = {
-      width: panelRect.width,
-      height: panelRect.height,
+      width: Math.min(
+        defaultWidth,
+        window.innerWidth - viewportPadding * 2,
+      ),
+      height: nextHeight,
     };
-    setPosition(getDefaultPosition(panel, avoidSelector));
+    const animationFrame = window.requestAnimationFrame(() => {
+      setPosition(getDefaultPosition(avoidSelector));
+    });
+
+    return () => window.cancelAnimationFrame(animationFrame);
   }, [avoidSelector, isCompactViewport, title]);
 
   useEffect(() => {
-    if (contentRef.current) {
-      contentRef.current.inert = isContentHidden;
+    if (panelRef.current) {
+      panelRef.current.inert = isClosing;
     }
-  }, [isContentHidden]);
+
+    if (contentRef.current) {
+      contentRef.current.inert = isContentHidden || isClosing;
+    }
+  }, [isClosing, isContentHidden]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -194,6 +228,7 @@ export default function FloatingEditorWindow({
 
       if (!isContentHidden) {
         visibleSizeRef.current = panelSize;
+        setVisibleHeight(panelSize.height);
       }
 
       setPosition((currentPosition) =>
@@ -203,7 +238,7 @@ export default function FloatingEditorWindow({
               panelSize.width,
               panelSize.height,
             )
-          : getDefaultPosition(panel, avoidSelector),
+          : getDefaultPosition(avoidSelector),
       );
     };
 
@@ -232,16 +267,25 @@ export default function FloatingEditorWindow({
     }
 
     const panelRect = panelRef.current.getBoundingClientRect();
+    const nextVisualPosition = getClampedPosition(
+      {
+        x: event.clientX - dragState.offsetX,
+        y: event.clientY - dragState.offsetY,
+      },
+      panelRect.width,
+      panelRect.height,
+    );
 
     setPosition(
-      getClampedPosition(
-        {
-          x: event.clientX - dragState.offsetX,
-          y: event.clientY - dragState.offsetY,
-        },
-        panelRect.width,
-        panelRect.height,
-      ),
+      isContentHidden
+        ? {
+            x:
+              nextVisualPosition.x -
+              visibleSizeRef.current.width +
+              hiddenWidth,
+            y: nextVisualPosition.y,
+          }
+        : nextVisualPosition,
     );
   };
 
@@ -261,6 +305,7 @@ export default function FloatingEditorWindow({
         width: panelRect.width,
         height: panelRect.height,
       };
+      setVisibleHeight(panelRect.height);
     } else if (isContentHidden && !isCompactViewport) {
       setPosition((currentPosition) =>
         currentPosition
@@ -276,44 +321,107 @@ export default function FloatingEditorWindow({
     setIsContentHidden((currentValue) => !currentValue);
   };
 
+  const handleClose = () => {
+    if (isClosing) {
+      return;
+    }
+
+    setDragState(null);
+    setIsClosing(true);
+  };
+
+  const expandedLeft = isCompactViewport
+    ? compactViewportPadding
+    : position?.x ?? viewportPadding;
+  const expandedWidth = isCompactViewport
+    ? typeof window === 'undefined'
+      ? defaultWidth
+      : window.innerWidth - compactViewportPadding * 2
+    : defaultWidth;
+  const minimizedPadding = isCompactViewport
+    ? compactViewportPadding
+    : viewportPadding;
+  const minimizedLeft =
+    typeof window === 'undefined'
+      ? expandedLeft
+      : clamp(
+          expandedLeft + expandedWidth - hiddenWidth,
+          minimizedPadding,
+          Math.max(
+            minimizedPadding,
+            window.innerWidth - hiddenWidth - minimizedPadding,
+          ),
+        );
+
   const editor = (
-    <aside
+    <motion.aside
       ref={panelRef}
+      initial={
+        prefersReducedMotion
+          ? false
+          : { opacity: 0, scale: 0.96, x: 16 }
+      }
+      animate={
+        isClosing
+          ? { opacity: 0, scale: 0.96, x: 16 }
+          : { opacity: 1, scale: 1, x: 0 }
+      }
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : isClosing
+            ? { duration: 0.2, ease: [0.4, 0, 1, 1] }
+            : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+      }
+      onAnimationComplete={() => {
+        if (isClosing) {
+          onClose();
+        }
+      }}
       data-slot="floating-editor"
-      className={`fixed z-50 flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-2xl shadow-zinc-950/20 transition-[opacity,transform,width] duration-200 motion-reduce:transition-none dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/40 ${
-        isContentHidden ? 'translate-y-1' : 'translate-y-0'
+      className={`fixed z-50 flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white text-left shadow-2xl shadow-zinc-950/20 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-black/40 ${
+        dragState
+          ? 'transition-none'
+          : 'transition-[left,width,height] duration-300'
       }`}
-      style={
-        isCompactViewport
+      style={{
+        ...(isCompactViewport
           ? isContentHidden
             ? {
-                right: compactViewportPadding,
+                left: minimizedLeft,
                 top: compactViewportPadding,
                 width: hiddenWidth,
+                height: hiddenHeight,
                 maxWidth: `calc(100vw - ${compactViewportPadding * 2}px)`,
               }
             : {
-              inset: compactViewportPadding,
-              width: 'auto',
+              left: compactViewportPadding,
+              top: compactViewportPadding,
+              width: `calc(100vw - ${compactViewportPadding * 2}px)`,
+              height: `calc(100vh - ${compactViewportPadding * 2}px)`,
               maxWidth: 'none',
               maxHeight: 'none',
             }
           : isContentHidden
             ? {
-                right: viewportPadding,
+                left: minimizedLeft,
                 top: position?.y ?? 96,
                 width: hiddenWidth,
+                height: hiddenHeight,
                 maxWidth: `calc(100vw - ${viewportPadding * 2}px)`,
               }
             : {
                 left: position?.x ?? viewportPadding,
                 top: position?.y ?? 96,
                 width: defaultWidth,
+                height: visibleHeight,
                 maxWidth: `calc(100vw - ${viewportPadding * 2}px)`,
                 maxHeight: `calc(100vh - ${viewportPadding * 2}px)`,
-              }
-      }
+              }),
+        transformOrigin: 'top right',
+      }}
       aria-label={title}
+      aria-hidden={isClosing}
     >
       <div
         className={`flex items-start justify-between gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900 ${
@@ -355,7 +463,8 @@ export default function FloatingEditorWindow({
           <button
             type="button"
             onPointerDown={(event) => event.stopPropagation()}
-            onClick={onClose}
+            onClick={handleClose}
+            disabled={isClosing}
             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition hover:border-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-500 dark:border-zinc-800 dark:text-zinc-300"
             aria-label={t('editorClose')}
             title={t('actionClose')}
@@ -365,19 +474,42 @@ export default function FloatingEditorWindow({
         </div>
       </div>
 
-      <div
-        ref={contentRef}
-        data-slot="floating-editor-content"
-        aria-hidden={isContentHidden}
-        className={`transition-[max-height,opacity,padding] duration-200 motion-reduce:transition-none ${
-          isContentHidden
-            ? 'pointer-events-none max-h-0 overflow-hidden p-0 opacity-0'
-            : 'min-h-0 flex-1 overflow-y-auto p-4 opacity-100'
+      <motion.div
+        initial={false}
+        animate={{
+          height: isContentHidden ? 0 : 'auto',
+          opacity: isContentHidden ? 0 : 1,
+        }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0 }
+            : {
+                height: {
+                  duration: 0.28,
+                  delay: isContentHidden ? 0.04 : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+                opacity: {
+                  duration: 0.14,
+                  delay: isContentHidden ? 0 : 0.1,
+                  ease: 'easeOut',
+                },
+              }
+        }
+        className={`min-h-0 overflow-hidden ${
+          isContentHidden ? 'pointer-events-none' : 'flex-1'
         }`}
       >
-        {children}
-      </div>
-    </aside>
+        <div
+          ref={contentRef}
+          data-slot="floating-editor-content"
+          aria-hidden={isContentHidden}
+          className="h-full overflow-y-auto p-4"
+        >
+          {children}
+        </div>
+      </motion.div>
+    </motion.aside>
   );
 
   return typeof document === 'undefined'

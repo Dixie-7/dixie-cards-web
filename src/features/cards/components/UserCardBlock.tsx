@@ -24,6 +24,7 @@ import { useLanguage } from '@/shared/i18n/useLanguage';
 import {
   getCustomColorStylesFromStyleText,
   getHorizontalPlacementClassFromStyleText,
+  getImageObjectPosition,
   getPlacementClassFromStyleText,
   normalizeStyleText,
 } from '@/features/cards/services/styleText';
@@ -302,6 +303,86 @@ const blockTemplateStyles: Record<string, BlockTemplateStyle> = {
     listItem: defaultListItem,
     quote: 'border-l-4 border-zinc-500 pl-5 text-xl',
   },
+  bento: {
+    article:
+      'h-full rounded-2xl border border-zinc-200 bg-white p-5 shadow-lg shadow-zinc-950/8 dark:border-white/10 dark:bg-zinc-900/85 dark:shadow-black/25',
+    header: 'mb-5 flex items-start gap-3 text-left',
+    showHeader: true,
+    showIcon: true,
+    showEyebrow: false,
+    icon: 'rounded-xl bg-zinc-950 text-cyan-200 shadow-sm dark:bg-white dark:text-zinc-950',
+    title: 'text-lg tracking-[-0.025em]',
+    eyebrow: 'text-xs uppercase tracking-normal text-zinc-500 dark:text-zinc-400',
+    text: 'text-base leading-7',
+    figure: 'aspect-[4/3]',
+    figureFrame:
+      'overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 text-left dark:border-white/10 dark:bg-zinc-950',
+    caption: 'px-4 py-3 text-sm text-zinc-600 dark:text-zinc-300',
+    list: 'gap-2',
+    listItem:
+      'rounded-lg bg-zinc-100 px-3 py-2 text-sm font-semibold text-zinc-800 dark:bg-white/8 dark:text-zinc-100',
+    quote: 'border-l-4 border-zinc-950 pl-4 text-lg dark:border-white',
+  },
+  aurora: {
+    article:
+      'h-full rounded-2xl border border-cyan-200/80 bg-linear-to-br from-cyan-50 via-violet-50 to-white p-5 shadow-xl shadow-cyan-950/10 dark:border-cyan-300/20 dark:from-cyan-950/55 dark:via-violet-950/40 dark:to-zinc-950 dark:shadow-cyan-950/25',
+    header: 'mb-5 flex items-center gap-3 text-left',
+    showHeader: true,
+    showIcon: true,
+    showEyebrow: false,
+    icon: 'bg-white/80 text-cyan-700 shadow-sm ring-1 ring-cyan-700/10 dark:bg-white/10 dark:text-cyan-200 dark:ring-white/10',
+    title: 'text-lg tracking-[-0.025em]',
+    eyebrow: 'text-xs uppercase tracking-normal text-cyan-700 dark:text-cyan-200',
+    text: 'text-base leading-7',
+    figure: 'aspect-[16/10]',
+    figureFrame:
+      'overflow-hidden rounded-xl border border-cyan-200/80 bg-white/70 text-left backdrop-blur dark:border-cyan-300/20 dark:bg-zinc-950/60',
+    caption: 'px-4 py-3 text-sm text-zinc-600 dark:text-zinc-300',
+    list: 'gap-2',
+    listItem:
+      'rounded-full border border-cyan-200/80 bg-white/70 px-3 py-1.5 text-sm font-semibold text-zinc-800 dark:border-cyan-300/20 dark:bg-white/8 dark:text-zinc-100',
+    quote: 'border-l-4 border-violet-500 pl-4 text-lg',
+  },
+  sunset: {
+    article:
+      'h-full rounded-2xl border border-rose-200/80 bg-linear-to-br from-amber-50 via-rose-50 to-white p-5 shadow-xl shadow-rose-950/10 dark:border-rose-300/20 dark:from-amber-950/45 dark:via-rose-950/40 dark:to-zinc-950 dark:shadow-rose-950/25',
+    header: 'mb-5 flex items-center gap-3 text-left',
+    showHeader: true,
+    showIcon: true,
+    showEyebrow: false,
+    icon: 'bg-white/80 text-rose-700 shadow-sm ring-1 ring-rose-700/10 dark:bg-white/10 dark:text-rose-200 dark:ring-white/10',
+    title: 'text-lg tracking-[-0.025em]',
+    eyebrow: 'text-xs uppercase tracking-normal text-rose-700 dark:text-rose-200',
+    text: 'text-base leading-7',
+    figure: 'aspect-[16/10]',
+    figureFrame:
+      'overflow-hidden rounded-xl border border-rose-200/80 bg-white/70 text-left backdrop-blur dark:border-rose-300/20 dark:bg-zinc-950/60',
+    caption: 'px-4 py-3 text-sm text-zinc-600 dark:text-zinc-300',
+    list: 'gap-2',
+    listItem:
+      'rounded-full border border-rose-200/80 bg-white/70 px-3 py-1.5 text-sm font-semibold text-zinc-800 dark:border-rose-300/20 dark:bg-white/8 dark:text-zinc-100',
+    quote: 'border-l-4 border-rose-500 pl-4 text-lg',
+  },
+  glass: {
+    article:
+      'h-full rounded-2xl border border-white/60 bg-white/65 p-5 shadow-2xl shadow-violet-950/10 ring-1 ring-zinc-950/5 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-950/55 dark:shadow-black/30 dark:ring-white/10',
+    header: 'mb-5 flex items-center gap-3 text-left',
+    showHeader: true,
+    showIcon: true,
+    showEyebrow: false,
+    icon: 'bg-white/80 text-violet-700 shadow-sm ring-1 ring-zinc-950/5 dark:bg-white/10 dark:text-violet-200 dark:ring-white/10',
+    title: 'text-lg tracking-[-0.025em]',
+    eyebrow: 'text-xs uppercase tracking-normal text-zinc-500 dark:text-zinc-400',
+    text: 'text-base leading-7',
+    figure: 'aspect-[16/10]',
+    figureFrame:
+      'overflow-hidden rounded-xl border border-white/70 bg-white/50 text-left backdrop-blur dark:border-white/10 dark:bg-black/20',
+    caption: 'px-4 py-3 text-sm text-zinc-600 dark:text-zinc-300',
+    list: 'gap-2',
+    listItem:
+      'rounded-full border border-white/70 bg-white/55 px-3 py-1.5 text-sm font-semibold text-zinc-800 dark:border-white/10 dark:bg-white/8 dark:text-zinc-100',
+    quote: 'border-l-4 border-violet-500 pl-4 text-lg',
+  },
 };
 
 function getListItems(content?: string | null) {
@@ -381,6 +462,7 @@ export default function UserCardBlock({
   const horizontalAlign = getHorizontalPlacementClassFromStyleText(block.styleText);
   const styleText = normalizeStyleText(block.styleText);
   const customColorStyles = getCustomColorStylesFromStyleText(styleText);
+  const imageObjectPosition = getImageObjectPosition(styleText);
   const usesTransparentImageFrame =
     isImageBlock && styleText.includes('[&_[data-block-image]]:object-contain');
 
@@ -449,6 +531,9 @@ export default function UserCardBlock({
               alt={block.title ?? block.caption ?? 'Portfolio media'}
               className={`${templateStyles.figure} w-full object-cover`}
               data-block-image
+              style={{
+                objectPosition: `${imageObjectPosition.x}% ${imageObjectPosition.y}%`,
+              }}
             />
             {block.caption && (
               <figcaption

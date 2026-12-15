@@ -164,7 +164,7 @@ export default function FloatingNavbar({
 
                 <button
                   type="button"
-                  className="floating-navbar__action-button"
+                  className="floating-navbar__action-button floating-navbar__action-button--danger"
                   onClick={handleLogout}
                   aria-label={t('navLogout')}
                   title={t('navLogout')}
@@ -218,23 +218,43 @@ export default function FloatingNavbar({
               ))}
               {showAuthActions && (
                 isAuthenticated && authenticatedPrimaryLabel ? (
-                  <button type="button" onClick={handleAuthenticatedPrimary}>
+                  <button
+                    type="button"
+                    className="floating-navbar__mobile-action floating-navbar__mobile-action--primary"
+                    onClick={handleAuthenticatedPrimary}
+                  >
                     {authenticatedPrimaryLabel}
                   </button>
                 ) : isAuthenticated ? (
                   <>
-                    <button type="button" onClick={handleToggleEditMode}>
+                    <button
+                      type="button"
+                      className="floating-navbar__mobile-action floating-navbar__mobile-action--secondary"
+                      onClick={handleToggleEditMode}
+                    >
                       {isEditMode ? t('navExitEdit') : t('navEdit')}
                     </button>
-                    <button type="button" onClick={handleOpenConfig}>
+                    <button
+                      type="button"
+                      className="floating-navbar__mobile-action"
+                      onClick={handleOpenConfig}
+                    >
                       {t('navSettings')}
                     </button>
-                    <button type="button" onClick={handleLogout}>
+                    <button
+                      type="button"
+                      className="floating-navbar__mobile-action floating-navbar__mobile-action--danger"
+                      onClick={handleLogout}
+                    >
                       {t('navLogout')}
                     </button>
                   </>
                 ) : (
-                  <button type="button" onClick={handleLogin}>
+                  <button
+                    type="button"
+                    className="floating-navbar__mobile-action floating-navbar__mobile-action--primary"
+                    onClick={handleLogin}
+                  >
                     {t('navLogin')}
                   </button>
                 )
