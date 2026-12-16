@@ -11,14 +11,19 @@ import { landingParticlesConfig } from '@/features/landing/landingParticlesConfi
 import ParticlesBackground from '@/shared/components/Background/ParticlesBackground';
 import LanguageSwitcher from '@/shared/components/LanguageSwitcher';
 import { useLanguage } from '@/shared/i18n/useLanguage';
-import { englishLearnVideos, learnVideos, type LearnVideo } from '../learnVideos';
+import { englishLearnVideos, learnVideos } from '../learnVideos';
+import { useLearnVideoLinks } from '../hooks/useLearnVideoLinks';
 import '../styles/learn.css';
 
-function VideoStage({ video, isSpanish }: { video: LearnVideo; isSpanish: boolean }) {
-  if (video.videoUrl) {
+function VideoStage({ url, status, isSpanish }: {
+  url?: string;
+  status: 'loading' | 'error' | 'ready';
+  isSpanish: boolean;
+}) {
+  if (url) {
     return (
       <ReactPlayer
-        src={video.videoUrl}
+        src={url}
         controls
         width="100%"
         height="100%"
@@ -27,19 +32,20 @@ function VideoStage({ video, isSpanish }: { video: LearnVideo; isSpanish: boolea
     );
   }
 
+  const message = {
+    loading: isSpanish ? 'Cargando video…' : 'Loading video…',
+    error: isSpanish ? 'No pudimos cargar el video.' : 'We couldn’t load the video.',
+    ready: isSpanish ? 'Video no disponible' : 'Video unavailable',
+  }[status];
+
   return (
-    <div className="learn-video-placeholder">
+    <div className="learn-video-placeholder" role="status">
       <span className="learn-video-placeholder__rings" aria-hidden="true" />
-      <span className="learn-video-placeholder__play">
+      <span className="learn-video-placeholder__play" aria-hidden="true">
         <PlayIcon />
       </span>
       <div>
-        <strong>{isSpanish ? 'Video proximamente' : 'Video coming soon'}</strong>
-        <span>
-          {isSpanish
-            ? 'Este espacio ya esta preparado para recibir la URL.'
-            : 'This space is ready for the video URL.'}
-        </span>
+        <strong>{message}</strong>
       </div>
     </div>
   );
@@ -49,6 +55,7 @@ function LearnDixiePage() {
   const { language } = useLanguage();
   const isSpanish = language === 'es';
   const videos = isSpanish ? learnVideos : englishLearnVideos;
+  const videoLinks = useLearnVideoLinks();
   useEffect(() => {
     const previousTitle = document.title;
     document.title = 'Learn Dixie Cards | Dixie Cards';
@@ -109,7 +116,11 @@ function LearnDixiePage() {
           {videos.map((video) => (
             <article className="learn-video" id={video.id} key={video.id}>
               <div className="learn-video__stage">
-                <VideoStage video={video} isSpanish={isSpanish} />
+                <VideoStage
+                  url={videoLinks.status === 'ready' ? videoLinks.links[video.id] : undefined}
+                  status={videoLinks.status}
+                  isSpanish={isSpanish}
+                />
               </div>
               <div className="learn-video__copy">
                 <span className="learn-video__number">{video.index}</span>

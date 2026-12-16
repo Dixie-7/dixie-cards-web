@@ -15,7 +15,7 @@ export const getDemo: PortfolioDemoFactory = (language) => {
       ...block,
       template: 'compact',
       styleText: 'text-[#f0f7fc] [&_[data-block-title]]:text-4xl [&_[data-block-title]]:font-bold',
-      content: es ? 'Desarrollo web para equipos que trabajan por turnos.' : 'Web development for teams that work in shifts.',
+      content: es ? 'Desarrollo de software a medida' : 'Custom software development.',
     })),
   };
   const [caseStudy, checklist] = base.cards;

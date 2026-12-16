@@ -14,7 +14,7 @@ export const landingContent: Record<LandingLanguage, LandingContent> = {
       closeMenu: 'Cerrar navegación',
     },
     hero: {
-      eyebrow: 'Portfolios que se sienten propios',
+      eyebrow: 'Portfolios con verdadera personalidad',
       title: 'Tu trabajo merece algo mejor que',
       highlight: 'un PDF.',
       description:
@@ -149,7 +149,7 @@ export const landingContent: Record<LandingLanguage, LandingContent> = {
       closeMenu: 'Close navigation',
     },
     hero: {
-      eyebrow: 'Portfolios that feel like you',
+      eyebrow: 'Portfolios with true personality',
       title: 'Your work deserves better than',
       highlight: 'a PDF.',
       description:

@@ -40,7 +40,7 @@ function getHeroDemo(language: LandingLanguage) {
   const card: UserCardDto = {
     id: 302,
     userId: 0,
-    title: es ? 'Notas de campo' : 'Field notes',
+    title: es ? 'Acerca de mi: ' : 'About me: ',
     template: 'editorial',
     styleText: 'bg-[#1b1826] border-[#38304a]',
     width: 100,
@@ -49,7 +49,7 @@ function getHeroDemo(language: LandingLanguage) {
       id: 3201,
       userCardId: 302,
       type: 'text',
-      content: es ? 'Grabo sonidos de barrio y los convierto en piezas para la web.' : 'I record neighborhood sounds and turn them into pieces for the web.',
+      content: es ? 'Me dedico a la composición de banda sonora para videojuegos.' : 'I compose soundtracks for video games.',
       template: 'compact',
       icon: 'none',
       width: 100,
@@ -62,7 +62,7 @@ function getHeroDemo(language: LandingLanguage) {
     userId: 0,
     name: es ? 'Mapa sonoro' : 'Sound Map',
     description: es ? 'Un archivo web de sonidos cotidianos de Buenos Aires.' : 'A web archive of everyday sounds from Buenos Aires.',
-    technologies: 'JavaScript; CSS',
+    technologies: 'Audacity; Amplitube; Soundcloud; Suno; Asio4All',
     status: 'published',
     sortOrder: 1,
     images: [{
@@ -139,6 +139,7 @@ const demoContact: UserContactDto = {
   id: 701,
   userId: 0,
   publicEmail: 'sofia@example.com',
+  site: 'sofiarios.example',
 };
 
 function getFullDemo(language: LandingLanguage) {
@@ -155,7 +156,7 @@ function getFullDemo(language: LandingLanguage) {
       id: 1001,
       userCardId: 101,
       type: 'text',
-      title: 'Sofía Ríos',
+      title: 'Flor Nieva',
       content: es
         ? 'Soy desarrolladora. Me gusta entender cómo trabaja un equipo antes de escribir la primera línea de código.'
         : 'I’m a developer. I like to see how a team works before writing the first line of code.',

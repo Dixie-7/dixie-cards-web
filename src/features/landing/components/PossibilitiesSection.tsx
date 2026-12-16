@@ -99,8 +99,8 @@ function CapabilityPreview({ index }: { index: number }) {
         <div>
           {card.blocks.map((block) => (
             <article key={block.id}>
-              <span>{block.title}</span>
-              <small>{block.content}</small>
+              {block.title && <span>{block.title}</span>}
+              {block.content && <p>{block.content}</p>}
             </article>
           ))}
         </div>
@@ -113,8 +113,14 @@ function CapabilityPreview({ index }: { index: number }) {
       <div className="possibility-real-contact">
         <span>
           <small>Email</small>
-          {contact.publicEmail}
+          <span>{contact.publicEmail}</span>
         </span>
+        {contact.site && (
+          <span>
+            <small>{t('contactWebsite')}</small>
+            <span>{contact.site}</span>
+          </span>
+        )}
       </div>
     );
   }
