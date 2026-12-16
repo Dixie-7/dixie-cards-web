@@ -222,10 +222,7 @@ export default function UserConfigModal({
         restoreFocusRef={restoreFocusRef}
       >
         <form onSubmit={handleSaveConfig} className="space-y-5 text-left">
-        <div className="flex items-center gap-3 rounded-lg border border-cyan-400/20 bg-cyan-400/10 px-3 py-2 text-sm text-cyan-100">
-          <EyeIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
-          {t('contactUser')} #{config.userId} / {t('configTitle')} #{config.id || t('configDefault')}
-        </div>
+       
 
         {isLoading && (
           <LoadingState

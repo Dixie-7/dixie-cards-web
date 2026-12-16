@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent, SyntheticEvent } from 'react';
 import {
   CheckIcon,
   LinkIcon,
+  MusicalNoteIcon,
   PauseIcon,
   PlayIcon,
   SpeakerXMarkIcon,
@@ -22,7 +23,6 @@ const initialSource: MusicPlayerSource = {
 
 interface MusicPlayerProps {
   allowSourceEditing?: boolean;
-  compact?: boolean;
   sourceTitle?: string;
   sourceUrl?: string | null;
   startPlaying?: boolean;
@@ -30,13 +30,14 @@ interface MusicPlayerProps {
 
 function MusicPlayer({
   allowSourceEditing = true,
-  compact = false,
   sourceTitle,
   sourceUrl,
   startPlaying = true,
 }: MusicPlayerProps) {
   const { t } = useLanguage();
+  const controlsId = useId();
   const playerRef = useRef<HTMLVideoElement | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [source, setSource] = useState<MusicPlayerSource>(initialSource);
   const [isEditingUrl, setIsEditingUrl] = useState(false);
   const [draftUrl, setDraftUrl] = useState(initialSource.url);
@@ -167,122 +168,137 @@ function MusicPlayer({
     ? Math.min(playedSeconds, durationSeconds)
     : 0;
   const displayedVolume = isMuted ? 0 : volume;
+  const toggleLabel = isExpanded ? t('musicCollapse') : t('musicExpand');
 
   return (
     <>
       <div
-        className={`music-player-spacer ${compact ? 'music-player-spacer--compact' : ''}`}
+        className={`music-player-spacer${isExpanded ? '' : ' music-player-spacer--collapsed'}`}
         aria-hidden="true"
       />
       <aside
-        className={`music-player ${compact ? 'music-player--compact' : ''}`}
+        className="music-player"
+        data-expanded={isExpanded}
         aria-label={t('musicPlayer')}
       >
-        <div className="music-player__header">
-          <span className="music-player__label">{source.title}</span>
-          {allowSourceEditing && (
-            <button
-              type="button"
-              className="music-player__icon-button"
-              aria-label={t('musicChangeSource')}
-              title={t('musicChangeSource')}
-              onClick={handleOpenUrlEditor}
-            >
-              <LinkIcon aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {allowSourceEditing && isEditingUrl && (
-          <form className="music-player__form" onSubmit={handleSubmitUrl}>
-          <input
-            className="music-player__input"
-            type="url"
-            value={draftUrl}
-            aria-label={t('musicSourceUrl')}
-            placeholder="https://..."
-            required
-            onChange={(event) => setDraftUrl(event.target.value)}
-          />
-          <button
-            type="submit"
-            className="music-player__icon-button music-player__icon-button--confirm"
-            aria-label={t('musicPlayUrl')}
-            title={t('musicPlayUrl')}
-          >
-            <CheckIcon aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="music-player__icon-button"
-            aria-label={t('musicCancelUrl')}
-            title={t('actionCancel')}
-            onClick={handleCancelUrlEditor}
-          >
-            <XMarkIcon aria-hidden="true" />
-          </button>
-          </form>
-        )}
-
-        <div className="music-player__controls">
-          <div className="music-player__playback-row">
-          <button
-            type="button"
-            className="music-player__icon-button"
-            aria-label={isPlaying ? t('musicPause') : t('musicPlay')}
-            title={isPlaying ? t('musicPause') : t('musicPlay')}
-            onClick={() => setIsPlaying((currentValue) => !currentValue)}
-          >
-            {isPlaying ? (
-              <PauseIcon aria-hidden="true" />
-            ) : (
-              <PlayIcon aria-hidden="true" />
+        <button
+          type="button"
+          className="music-player__icon-button music-player__toggle"
+          aria-label={toggleLabel}
+          aria-controls={controlsId}
+          aria-expanded={isExpanded}
+          title={toggleLabel}
+          onClick={() => setIsExpanded((expanded) => !expanded)}
+        >
+          {isExpanded ? <XMarkIcon aria-hidden="true" /> : <MusicalNoteIcon aria-hidden="true" />}
+        </button>
+        <div id={controlsId} className="music-player__panel">
+          <div className="music-player__header">
+            <span className="music-player__label">{source.title}</span>
+            {allowSourceEditing && (
+              <button
+                type="button"
+                className="music-player__icon-button"
+                aria-label={t('musicChangeSource')}
+                title={t('musicChangeSource')}
+                onClick={handleOpenUrlEditor}
+              >
+                <LinkIcon aria-hidden="true" />
+              </button>
             )}
-          </button>
-          <div className="music-player__volume-popover">
-            <button
-              type="button"
-              className="music-player__icon-button"
-              aria-label={t('musicMute')}
-              title={t('musicMute')}
-              onClick={handleToggleMute}
-            >
-              {isMuted || volume === 0 ? (
-                <SpeakerXMarkIcon aria-hidden="true" />
-              ) : (
-                <SpeakerWaveIcon aria-hidden="true" />
-              )}
-            </button>
-            <div className="music-player__volume-panel">
+          </div>
+
+          {allowSourceEditing && isEditingUrl && (
+            <form className="music-player__form" onSubmit={handleSubmitUrl}>
               <input
-                className="music-player__range music-player__range--volume"
+                className="music-player__input"
+                type="url"
+                value={draftUrl}
+                aria-label={t('musicSourceUrl')}
+                placeholder="https://..."
+                required
+                onChange={(event) => setDraftUrl(event.target.value)}
+              />
+              <button
+                type="submit"
+                className="music-player__icon-button music-player__icon-button--confirm"
+                aria-label={t('musicPlayUrl')}
+                title={t('musicPlayUrl')}
+              >
+                <CheckIcon aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="music-player__icon-button"
+                aria-label={t('musicCancelUrl')}
+                title={t('actionCancel')}
+                onClick={handleCancelUrlEditor}
+              >
+                <XMarkIcon aria-hidden="true" />
+              </button>
+            </form>
+          )}
+
+          <div className="music-player__controls">
+            <div className="music-player__playback-row">
+              <button
+                type="button"
+                className="music-player__icon-button"
+                aria-label={isPlaying ? t('musicPause') : t('musicPlay')}
+                title={isPlaying ? t('musicPause') : t('musicPlay')}
+                onClick={() => setIsPlaying((currentValue) => !currentValue)}
+              >
+                {isPlaying ? (
+                  <PauseIcon aria-hidden="true" />
+                ) : (
+                  <PlayIcon aria-hidden="true" />
+                )}
+              </button>
+              <div className="music-player__volume-popover">
+                <button
+                  type="button"
+                  className="music-player__icon-button"
+                  aria-label={t('musicMute')}
+                  title={t('musicMute')}
+                  onClick={handleToggleMute}
+                >
+                  {isMuted || volume === 0 ? (
+                    <SpeakerXMarkIcon aria-hidden="true" />
+                  ) : (
+                    <SpeakerWaveIcon aria-hidden="true" />
+                  )}
+                </button>
+                <div className="music-player__volume-panel">
+                  <input
+                    className="music-player__range music-player__range--volume"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={displayedVolume}
+                    aria-label={t('musicVolume')}
+                    style={{
+                      background: getVolumeRangeBackground(displayedVolume),
+                    }}
+                    onChange={(event) => handleVolumeChange(event.target.value)}
+                  />
+                </div>
+              </div>
+              <input
+                className="music-player__range"
                 type="range"
                 min="0"
-                max="1"
-                step="0.01"
-                value={displayedVolume}
-                aria-label={t('musicVolume')}
-                style={{
-                  background: getVolumeRangeBackground(displayedVolume),
-                }}
-                onChange={(event) => handleVolumeChange(event.target.value)}
+                max={durationSeconds || 0}
+                step="1"
+                value={safePlayedSeconds}
+                aria-label={t('musicSeek')}
+                disabled={!durationSeconds}
+                onChange={(event) => handleSeek(event.target.value)}
               />
+              <span className="music-player__time">
+                {formatPlayerTime(safePlayedSeconds)} / {formatPlayerTime(durationSeconds)}
+              </span>
             </div>
-          </div>
-          <input
-            className="music-player__range"
-            type="range"
-            min="0"
-            max={durationSeconds || 0}
-            step="1"
-            value={safePlayedSeconds}
-            aria-label={t('musicSeek')}
-            disabled={!durationSeconds}
-            onChange={(event) => handleSeek(event.target.value)}
-          />
-          <span className="music-player__time">
-            {formatPlayerTime(safePlayedSeconds)} / {formatPlayerTime(durationSeconds)}
-          </span>
           </div>
         </div>
 

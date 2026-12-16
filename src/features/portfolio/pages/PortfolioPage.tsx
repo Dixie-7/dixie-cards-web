@@ -282,7 +282,6 @@ function PortfolioPage() {
       {userConfig.showSong && userConfig.songUrl && (
         <MusicPlayer
           allowSourceEditing={false}
-          compact={isEditMode}
           sourceTitle={
             user?.username
               ? t('musicBy', { name: user.username })

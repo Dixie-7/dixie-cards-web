@@ -279,9 +279,6 @@ export default function ContactEditorPanel({
             <h2 className="mt-2 text-3xl font-semibold text-zinc-950 dark:text-white">
               {t('contactTitle')}
             </h2>
-            {/* <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              {t('contactUser')} #{contact?.userId ?? currentUserId}
-            </p> */}
           </div>
           <div className="flex flex-wrap gap-2 md:self-end">
             <button

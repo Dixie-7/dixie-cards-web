@@ -40,7 +40,7 @@ function getHeroDemo(language: LandingLanguage) {
   const card: UserCardDto = {
     id: 302,
     userId: 0,
-    title: es ? 'Acerca de mi: ' : 'About me: ',
+    title: es ? 'Acerca de mi' : 'About me',
     template: 'editorial',
     styleText: 'bg-[#1b1826] border-[#38304a]',
     width: 100,
@@ -49,7 +49,7 @@ function getHeroDemo(language: LandingLanguage) {
       id: 3201,
       userCardId: 302,
       type: 'text',
-      content: es ? 'Me dedico a la composición de banda sonora para videojuegos.' : 'I compose soundtracks for video games.',
+      content: es ? 'Me dedico al desarrollo de videojuegos mobile tanto para android como para iOS.' : 'I develop mobile video games for both Android and iOS.',
       template: 'compact',
       icon: 'none',
       width: 100,
