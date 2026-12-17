@@ -16,7 +16,6 @@ interface ContactEditorPanelProps {
   contact: UserContactDto | null;
   isLoading: boolean;
   error: string | null;
-  currentUserId: number;
   onCreateContact: (payload: UserContactPayload) => Promise<UserContactDto>;
   onUpdateContact: (
     contactId: number,
@@ -186,7 +185,6 @@ export default function ContactEditorPanel({
   contact,
   isLoading,
   error,
-  currentUserId,
   onCreateContact,
   onUpdateContact,
   onDeleteContact,

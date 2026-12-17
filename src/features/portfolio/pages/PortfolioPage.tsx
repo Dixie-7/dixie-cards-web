@@ -205,7 +205,6 @@ function PortfolioPage() {
             skills={skills}
             isLoading={areSkillsLoading}
             error={skillsError}
-            currentUserId={user?.id ?? 7}
             onCreateSkill={createSkill}
             onUpdateSkill={updateSkill}
             onDeleteSkill={deleteSkill}
@@ -229,7 +228,6 @@ function PortfolioPage() {
             languages={languages}
             isLoading={areLanguagesLoading}
             error={languagesError}
-            currentUserId={user?.id ?? 7}
             onCreateLanguage={createLanguage}
             onUpdateLanguage={updateLanguage}
             onDeleteLanguage={deleteLanguage}
@@ -243,7 +241,6 @@ function PortfolioPage() {
             contact={contact}
             isLoading={isContactLoading}
             error={contactError}
-            currentUserId={user?.id ?? 7}
             onCreateContact={createContact}
             onUpdateContact={updateContact}
             onDeleteContact={deleteContact}

@@ -87,10 +87,7 @@ function LandingPage() {
           content={content.learn}
           onLearn={() => navigate('/learn')}
         />
-        <PortfolioPreviewSection
-          content={content.preview}
-          onCreate={() => openAuth('register')}
-        />
+        <PortfolioPreviewSection content={content.preview} />
         <FinalCtaSection
           content={content.finalCta}
           onCreate={() => openAuth('register')}

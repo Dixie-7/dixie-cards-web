@@ -19,7 +19,6 @@ interface LanguagesEditorPanelProps {
   languages: UserLanguageDto[];
   isLoading: boolean;
   error: string | null;
-  currentUserId: number;
   onCreateLanguage: (
     payload: UserLanguagePayload,
   ) => Promise<UserLanguageDto>;
@@ -176,7 +175,6 @@ export default function LanguagesEditorPanel({
   languages,
   isLoading,
   error,
-  currentUserId,
   onCreateLanguage,
   onUpdateLanguage,
   onDeleteLanguage,
@@ -288,9 +286,6 @@ export default function LanguagesEditorPanel({
             <h2 className="mt-2 text-3xl font-semibold text-zinc-950 dark:text-white">
               {t('languagesTitle')}
             </h2>
-            {/* <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              {t('contactUser')} #{currentUserId}
-            </p> */}
           </div>
           <button
             type="button"

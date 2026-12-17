@@ -1,6 +1,5 @@
 import {
   CheckIcon,
-  EyeIcon,
   MusicalNoteIcon,
   SparklesIcon,
 } from '@heroicons/react/24/outline';

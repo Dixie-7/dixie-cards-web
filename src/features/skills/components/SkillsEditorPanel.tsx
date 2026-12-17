@@ -20,7 +20,6 @@ interface SkillsEditorPanelProps {
   skills: SkillDto[];
   isLoading: boolean;
   error: string | null;
-  currentUserId: number;
   onCreateSkill: (payload: SkillPayload) => Promise<SkillDto>;
   onUpdateSkill: (
     skillId: number,
@@ -245,7 +244,6 @@ export default function SkillsEditorPanel({
   skills,
   isLoading,
   error,
-  currentUserId,
   onCreateSkill,
   onUpdateSkill,
   onDeleteSkill,
@@ -356,9 +354,6 @@ export default function SkillsEditorPanel({
             <h2 className="mt-2 text-3xl font-semibold text-zinc-950 dark:text-white">
               {t('skillsTitle')}
             </h2>
-            {/* <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-              {t('contactUser')} #{currentUserId}
-            </p> */}
           </div>
           <button
             type="button"

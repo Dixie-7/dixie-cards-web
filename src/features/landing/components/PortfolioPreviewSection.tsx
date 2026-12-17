@@ -7,10 +7,8 @@ import '@/features/portfolio-demo/styles/portfolio-demos.css';
 
 export function PortfolioPreviewSection({
   content,
-  onCreate,
 }: {
   content: LandingContent['preview'];
-  onCreate: () => void;
 }) {
   const { hash } = useLocation();
 
@@ -32,7 +30,7 @@ export function PortfolioPreviewSection({
         </Reveal>
 
         <Reveal className="portfolio-gallery-wrap" delay={0.1}>
-          <LandingPortfolioDemo content={content} />
+          <LandingPortfolioDemo />
         </Reveal>
       </div>
     </section>

@@ -14,7 +14,6 @@ import {
 import { PortfolioDemoData } from '@/features/portfolio-demo/PortfolioDemoData';
 import { mainCardTitle } from '@/features/cards/constants/cardEditorOptions';
 import { useLanguage } from '@/shared/i18n/useLanguage';
-import type { LandingContent } from '../../landing.types';
 
 const profileIcons = {
   developer: CodeBracketIcon,
@@ -22,10 +21,7 @@ const profileIcons = {
   photographer: CameraIcon,
 };
 
-export function LandingPortfolioDemo({ content }: {
-  content: LandingContent['preview'];
-  
-}) {
+export function LandingPortfolioDemo() {
   const { language, t } = useLanguage();
   const { search, hash } = useLocation();
   const navigate = useNavigate();
